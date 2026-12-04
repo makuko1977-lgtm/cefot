@@ -1413,6 +1413,74 @@ pasan a WebP con ImageMagick.
 
 ---
 
+## 2026-12-04 — v51 (permisos y seguimiento): HTML local, servidor y manuales
+
+**Petición:** incorporar `seccion3_51_permisos_seguimiento.html`, actualizar el
+servidor y el manual.
+
+**Base de la comparación.** El archivo de la v48 que se recibió ya no estaba,
+así que la v51 se ha comparado con el HTML local del repositorio, que es la
+v48 más lo añadido aquí. De las 76 diferencias:
+- **No se aplican 23**, porque son cosas que la v51 no trae y que se
+  conservan:
+  - «Importar copia del servidor (añadir)» y la importación aditiva (la v51
+    volvía a «sustituir»);
+  - arresto y refuerzo de estudio/IFM compatibles.
+- **Se aplican las 53 restantes.**
+
+**Novedades de la v51** (también incluye lo de las v49 y v50):
+- **Consultas:**
+  - Nueva consulta **«Permisos de conducir»**. El permiso sale de la pregunta
+    del cuestionario de inicio de curso. Muestra los permisos, un resumen del
+    historial y alerta, filtros por pelotón, destino, historial y clase, e
+    impresión con el historial desplegado.
+  - Los alumnos salen **ordenados por número de protocolo**. Los trabajos ya no
+    van primero los vencidos: su estado se ve en su columna.
+  - El texto largo ya no se sale de la tabla.
+- **Ficha del alumno:**
+  - «Anterior / Siguiente» (y las flechas ← →) recorren los alumnos que se ven
+    en el Roster.
+  - En el móvil, la foto ya no se corta.
+- **Hoja de seguimiento:**
+  - Fecha, motivo y observaciones editables; el expediente no se toca.
+  - «Restablecer» vuelve al texto del expediente.
+  - «+ Añadir línea» crea líneas a mano.
+  - Las líneas se ordenan por fecha.
+
+**Servidor:**
+- `public/admin.html` lleva las mismas novedades.
+- `routes/seguimientos.js` guarda la fecha y el motivo cambiados de cada línea
+  y las líneas a mano (`manuales`), con validación.
+- Prueba nueva en `tests/seguimiento.test.js` (38 en total).
+
+**HTML local, importación de la copia del servidor (solo añade):**
+- Trae las líneas a mano de las hojas de seguimiento.
+- Trae las respuestas del cuestionario y la fecha de reposición de cada alumno.
+  Es necesario para «Permisos de conducir». A un alumno que ya está en local
+  solo se le rellenan si le faltan. La foto y los adjuntos no se traen.
+
+**Manuales:**
+- **Interactivo:** dos demostraciones nuevas, «Pasar de una ficha a otra» y
+  «Consulta Permisos de conducir», y la de la hoja de seguimiento grabada de
+  nuevo con lo de la v51. En total, 31 demostraciones.
+- **PDF (04/12/2026):**
+  - Apartado 3: «Anterior / Siguiente».
+  - Apartado 8: orden por número, hoja de seguimiento editable y nueva
+    consulta con su figura.
+  - Apartado 13: qué trae la importación.
+
+**Comprobado:**
+- Servidor de demostración: navegación de la ficha (2 → 3 → 2) y consulta de
+  permisos (3 de 4 respuestas; la «No» no cuenta).
+- La línea a mano se guarda y sigue tras recargar. En el móvil, la foto cabe.
+- HTML local:
+  - importar dos veces no duplica nada;
+  - un alumno sin cuestionario lo recibe, y otro con respuesta propia la
+    conserva;
+  - sin errores en el navegador.
+
+---
+
 ## Cómo usar este documento
 
 Cada vez que se pida un cambio nuevo sobre `seccion3.html`, se añade aquí

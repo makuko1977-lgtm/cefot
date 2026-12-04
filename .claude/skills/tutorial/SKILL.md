@@ -130,7 +130,7 @@ Pistas del DOM ya conocidas:
 
 ## Estado y pendientes
 
-Hechas las 29 demostraciones, en este orden de grabación:
+Hechas las 31 demostraciones, en este orden de grabación:
 `peloton_parte`, `peloton_multiple`, `peloton_ficha`, `seccion_revisar`,
 `seccion_sancion` (arresto al 33018, su 3.er arresto), `seccion_fijar_fecha`
 (el arresto pendiente del 33007 ratificado en `seccion_revisar`),
@@ -149,7 +149,15 @@ ficticia hecha con `xlsxEnPagina`), `seccion_programas` (programa semanal fictic
 la semana actual con el formato que lee la aplicación: HORARIO, «L-16», «I SC»…),
 `seccion_perdida` (antes da al 33006 un rebaje total de lunes a miércoles con sus
 categorías, como lo guarda el formulario: un total sin categorías no resta horas) y
-`seccion_cargar_hoja` (el listado actual sin el 33024 y con un teléfono cambiado).
+`seccion_cargar_hoja` (el listado actual sin el 33024 y con un teléfono cambiado),
+`seccion_ficha_navegar` y `seccion_permisos` (v51: antes guarda respuestas ficticias
+del cuestionario con «Permisos de conducir» para 33006–33009). `seccion_seguimiento`
+enseña también (v51) fecha y motivo editables, «+ Añadir línea» y «Restablecer».
+
+**Contenedor nuevo sin `manual-interactivo-build/`:** se recupera `demos.json` de la
+variable `DEMOS` de `public/manual.html`; `construir.py --app` reutiliza tal cual la
+imagen ya publicada (`public/manual/*.webp`) de cada paso cuya captura no esté en la
+carpeta, así que basta con grabar con `SOLO=` las demos nuevas o cambiadas.
 
 Detalles: en las demos del capitán la ventana `#cap-arrestos` se deja en su
 sitio (`position:static`) al desplazarse, porque al ser fija tapa la pantalla.

@@ -104,6 +104,27 @@ test("el ciclo se guarda y va en la copia exportada con las hojas", async functi
   assert.ok(c.json.seguimientos["33001"]);
 });
 
+test("v51: fecha y motivo cambiados en la hoja y líneas escritas a mano", async function (){
+  const a = await sancionConRefuerzo(["33002"]);
+  const lineas = {}; lineas[a.sancion.id] = { incluida: true, observaciones: "Obs", fecha: "2026-09-21", motivo: "Motivo reescrito" };
+  const manuales = [{ id: "m1", fecha: "2026-10-01", motivo: "Línea a mano", observaciones: "Sin expediente", incluida: true }];
+  const r = await jefe.pedir("PUT", "/api/seguimientos/33002", { lineas: lineas, manuales: manuales });
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(r.json.seguimiento.lineas[a.sancion.id].motivo, "Motivo reescrito");
+  assert.strictEqual(r.json.seguimiento.lineas[a.sancion.id].fecha, "2026-09-21");
+  assert.deepStrictEqual(r.json.seguimiento.manuales, manuales);
+  // el expediente original no se toca
+  const san = (await jefe.pedir("GET", "/api/sanciones")).json.sanciones.find(function (x){ return x.id === a.sancion.id; });
+  assert.notStrictEqual(san.motivo, "Motivo reescrito");
+  // un alumno sin sanciones puede tener su hoja solo con líneas a mano
+  const r2 = await jefe.pedir("PUT", "/api/seguimientos/33003", { lineas: {}, manuales: [{ id: "m2", fecha: "", motivo: "x", observaciones: "", incluida: false }] });
+  assert.strictEqual(r2.status, 200);
+  assert.strictEqual(r2.json.seguimiento.manuales[0].incluida, false);
+  // validación
+  assert.strictEqual((await jefe.pedir("PUT", "/api/seguimientos/33003", { lineas: {}, manuales: [{ id: "m3", fecha: "ayer" }] })).status, 400);
+  assert.strictEqual((await jefe.pedir("PUT", "/api/seguimientos/33003", { lineas: {}, manuales: "no" })).status, 400);
+});
+
 test("permisos y validación", async function (){
   assert.strictEqual((await pel.pedir("GET", "/api/seguimientos")).status, 403);
   assert.strictEqual((await pel.pedir("PUT", "/api/seguimientos/33001", { lineas: {} })).status, 403);

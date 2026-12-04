@@ -72,7 +72,13 @@ def main():
         os.makedirs(destino, exist_ok=True)
         imagenes, nuevos, total = {}, set(), 0
         for a in archivos:
-            datos, ext, _ = bytes_imagen(os.path.join(capturas, a))
+            publicada = os.path.join(destino, os.path.splitext(a)[0] + ".webp")
+            if not os.path.exists(os.path.join(capturas, a)) and os.path.exists(publicada):
+                # Sin la captura original (p. ej. en un contenedor nuevo): se
+                # reutiliza tal cual la imagen ya publicada, sin recomprimirla.
+                datos, ext = open(publicada, "rb").read(), ".webp"
+            else:
+                datos, ext, _ = bytes_imagen(os.path.join(capturas, a))
             nombre = os.path.splitext(a)[0] + ext
             open(os.path.join(destino, nombre), "wb").write(datos)
             imagenes[a] = "manual/" + nombre

@@ -3,7 +3,10 @@
 // sin tocar el expediente original. Aquí solo se guarda esa selección y ese
 // texto, por alumno, y el «Ciclo» de la sección que sale en la cabecera.
 // Mismo formato que el HTML local:
-//   seguimientos: { numero: { lineas: { sancionId: { incluida, observaciones } }, actualizado } }
+//   seguimientos: { numero: { lineas: { sancionId: { incluida, observaciones, fecha?, motivo? } },
+//                             manuales: [ { id, fecha, motivo, observaciones, incluida } ], actualizado } }
+// (v51) «fecha» y «motivo» de una línea solo vienen si se han cambiado respecto
+// al expediente (que no se toca); «manuales» son las líneas escritas a mano.
 const express = require("express");
 const db = require("../lib/db");
 const auth = require("../lib/auth");
@@ -11,6 +14,9 @@ const auth = require("../lib/auth");
 const router = express.Router();
 const MAX_OBS = 2000;
 const MAX_CICLO = 40;
+const MAX_MOTIVO = 500;
+const MAX_MANUALES = 100;
+const FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function asegurar(t){
   if (!t.seguimientos || typeof t.seguimientos !== "object" || Array.isArray(t.seguimientos)) t.seguimientos = {};
@@ -53,8 +59,34 @@ router.put("/:numero", auth.requireAuth, auth.requireRole("admin"), function (re
     const obs = String(l.observaciones == null ? "" : l.observaciones);
     if (obs.length > MAX_OBS) return res.status(400).json({ error: "Las observaciones son demasiado largas." });
     lineas[id] = { incluida: !!l.incluida, observaciones: obs };
+    if (l.fecha != null){
+      const f = String(l.fecha);
+      if (f && !FECHA_RE.test(f)) return res.status(400).json({ error: "Fecha no válida en la hoja." });
+      lineas[id].fecha = f;
+    }
+    if (l.motivo != null){
+      const m = String(l.motivo);
+      if (m.length > MAX_MOTIVO) return res.status(400).json({ error: "El motivo es demasiado largo." });
+      lineas[id].motivo = m;
+    }
   }
-  req.db.seguimientos[numero] = { lineas: lineas, actualizado: new Date().toISOString() };
+  // Líneas escritas a mano (v51).
+  const entradaMan = req.body.manuales == null ? [] : req.body.manuales;
+  if (!Array.isArray(entradaMan) || entradaMan.length > MAX_MANUALES){
+    return res.status(400).json({ error: "Las líneas a mano no son válidas." });
+  }
+  const manuales = [];
+  for (const m of entradaMan){
+    const id = String((m && m.id) || "").trim();
+    const fecha = String((m && m.fecha) || "");
+    const motivo = String((m && m.motivo) == null ? "" : m.motivo);
+    const obs = String((m && m.observaciones) == null ? "" : m.observaciones);
+    if (!id || id.length > 80 || (fecha && !FECHA_RE.test(fecha)) || motivo.length > MAX_MOTIVO || obs.length > MAX_OBS){
+      return res.status(400).json({ error: "Alguna línea a mano no es válida." });
+    }
+    manuales.push({ id: id, fecha: fecha, motivo: motivo, observaciones: obs, incluida: m.incluida !== false });
+  }
+  req.db.seguimientos[numero] = { lineas: lineas, manuales: manuales, actualizado: new Date().toISOString() };
   db.save();
   res.json({ ok: true, seguimiento: req.db.seguimientos[numero] });
 });

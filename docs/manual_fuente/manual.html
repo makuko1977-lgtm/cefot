@@ -135,7 +135,7 @@
 </ul>
 <h3>Acciones por alumno</h3>
 <ul>
-  <li><span class="b">Ficha</span>: datos del alumno, foto (<span class="b">Hacer foto</span> con la cámara o <span class="b">Subir foto</span>), resumen de rebajes, sanciones y refuerzos, alerta por reincidencia, archivos adjuntos (PDF o imagen) y, si lo ha rellenado, sus respuestas del cuestionario de inicio de curso.</li>
+  <li><span class="b">Ficha</span>: datos del alumno, foto (<span class="b">Hacer foto</span> con la cámara o <span class="b">Subir foto</span>), resumen de rebajes, sanciones y refuerzos, alerta por reincidencia, archivos adjuntos (PDF o imagen) y, si lo ha rellenado, sus respuestas del cuestionario de inicio de curso. <span class="b">Anterior</span> y <span class="b">Siguiente</span> (o las flechas ← y → del teclado) pasan al alumno anterior o siguiente de los que se ven en el Roster, sin cerrar la ficha.</li>
   <li><span class="b">Historial</span>: todos los rebajes, sanciones y refuerzos del alumno.</li>
   <li><span class="b">Baja</span>: pasa al alumno a la lista de bajas sin borrar nada. Desde <b>Bajas</b> se puede <span class="b">Reincorporar</span> tal como estaba.</li>
 </ul>
@@ -277,7 +277,7 @@
 
 <!-- ======================= 8 CONSULTAS ======================= -->
 <h2 id="s-consultas" data-sec class="fuerte">Consultas</h2>
-<p>Elige el tipo de consulta, rellena sus datos (fechas, actividad, alumno o expediente) y pulsa <span class="b">Consultar</span>. <span class="b">Imprimir</span> saca el resultado en papel o PDF.</p>
+<p>Elige el tipo de consulta, rellena sus datos (fechas, actividad, alumno o expediente) y pulsa <span class="b">Consultar</span>. <span class="b">Imprimir</span> saca el resultado en papel o PDF. Los alumnos salen ordenados por <b>número de protocolo</b>.</p>
 <figure id="f-consultas" class="medio"><img src="img/consultas.jpg" alt=""><figcaption>Personal rebajado, en refuerzo o en arresto en un periodo.</figcaption></figure>
 <table>
   <tr><th style="width:42%">Tipo de consulta</th><th>Qué obtienes</th></tr>
@@ -286,9 +286,11 @@
   <tr><td>Sanciones de arresto con fecha pendiente</td><td>Arrestos a los que falta fijar fecha.</td></tr>
   <tr><td>Sanciones de trabajo: hechos, pendientes y vencidos</td><td>Estado de los trabajos; se pueden marcar como hechos.</td></tr>
   <tr><td>Consulta de expediente (informe completo)</td><td>Todo lo registrado con un número de expediente («4» y «004» son el mismo).</td></tr>
-  <tr><td>Hoja de seguimiento del alumno</td><td>Sus sanciones: marca las que figuran y edita las observaciones (se guarda). Indica el <b>Ciclo</b>; saca el PDF editable o imprime.</td></tr>
+  <tr><td>Hoja de seguimiento del alumno</td><td>Sus sanciones: marca las que figuran y edita las observaciones (se guarda). También se pueden cambiar la <b>fecha</b> y el <b>motivo</b> (el expediente no se toca; <span class="b">Restablecer</span> vuelve a su texto) y <span class="b">+ Añadir línea</span> escribe líneas <b>a mano</b>. Indica el <b>Ciclo</b>; saca el PDF editable o imprime.</td></tr>
   <tr><td>Reposiciones: alumnos añadidos y su fecha de reposición</td><td>Los alumnos añadidos por reposición, con su fecha. Las fechas son opcionales y cuentan la <b>fecha de reposición</b>, no el día en que se cargó el Excel; sin fechas salen todos.</td></tr>
+  <tr><td>Permisos de conducir: personal con permiso y su historial</td><td>El personal que tiene algún permiso de conducir (sale de la pregunta del cuestionario de inicio de curso), con sus permisos y un resumen de sanciones, arrestos, refuerzos, rebajes y alerta; <span class="b">Ver historial</span> despliega el detalle. Filtros por pelotón, unidad de destino, historial y clase de permiso.</td></tr>
 </table>
+<figure id="f-permisos" class="medio"><img src="img/permisos.jpg" alt=""><figcaption>Consulta «Permisos de conducir».</figcaption></figure>
 
 <!-- ======================= 9 NOTAS ======================= -->
 <h2 id="s-notas" data-sec class="fuerte">Cuestionario de notas</h2>
@@ -373,7 +375,7 @@
   <li>En el HTML local pulsa <span class="b">Importar copia del servidor (añadir)…</span> y elige el archivo.</li>
   <li>Se muestra un resumen de lo que es nuevo y de lo que ya existía. Al aceptar, <b>solo se añade lo que falta</b>: nunca se sustituye ni se borra nada.</li>
 </ol>
-<p>La copia lleva el roster, las bajas, las sanciones, los rebajes, los refuerzos, las actividades, las fechas de Horas UA, las hojas de seguimiento y los programas semanales.</p>
+<p>La copia lleva el roster, las bajas, las sanciones, los rebajes, los refuerzos, las actividades, las fechas de Horas UA, las hojas de seguimiento (con sus líneas a mano) y los programas semanales. De cada alumno se traen también sus respuestas del cuestionario de inicio de curso y su fecha de reposición (a un alumno que ya está en local solo se le rellenan si le faltan); la foto y los archivos adjuntos no se traen.</p>
 <table class="peq">
   <tr><th style="width:50%">Situación</th><th>Qué hace el HTML local</th></tr>
   <tr><td>Importar dos veces la misma copia</td><td>La segunda vez no añade nada: no se duplican registros.</td></tr>
@@ -526,7 +528,7 @@
 
 <script>
 // ---- Versión ----
-var VERSION = "18/11/2026";
+var VERSION = "04/12/2026";
 document.getElementById("version").textContent = VERSION;
 // ---- Numeración de apartados, figuras y referencias ----
 var n = 0, numSec = {};

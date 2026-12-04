@@ -1052,6 +1052,14 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     font-size:22px; line-height:1; cursor:pointer; padding:2px 9px; border-radius:6px;
   }
   .modal-close:hover{background:var(--panel-2); color:var(--text);}
+  /* Ficha: pasar al alumno anterior / siguiente sin cerrar (v50) */
+  #fichaModal .modal-header{gap:10px; flex-wrap:wrap;}
+  .ficha-nav{display:flex; align-items:center; gap:8px; margin-left:auto;}
+  .ficha-nav-pos{font-size:13px; color:var(--text-dim); font-variant-numeric:tabular-nums; min-width:64px; text-align:center;}
+  .ficha-nav .btn:disabled{opacity:.4; cursor:default;}
+  @media (max-width:520px){
+    .ficha-nav{order:3; width:100%; justify-content:space-between; margin-left:0;}
+  }
   .modal-body{display:flex; gap:24px; flex-wrap:wrap; margin-bottom:16px;}
   .ficha-photo-col{flex:0 0 360px; display:flex; flex-direction:column; gap:8px;}
   .ficha-photo-wrap{
@@ -1066,6 +1074,12 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
   .ficha-camera-wrap video{width:100%; border-radius:10px; background:#000; max-height:160px; object-fit:cover;}
   .ficha-camera-actions{display:flex; gap:8px;}
   .ficha-fields-col{flex:1 1 340px; min-width:280px;}
+  @media (max-width:520px){
+    /* La foto de 360 px no cabía en el móvil y se cortaba: ocupa el ancho. */
+    .ficha-photo-col{flex:1 1 100%; min-width:0;}
+    .ficha-photo-wrap{width:100%; height:auto; aspect-ratio:1 / 1;}
+    .ficha-fields-col{min-width:0;}
+  }
   .ficha-fields-grid{
     display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px;
   }
@@ -1141,6 +1155,42 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
   }
   .consulta-section .table-wrap, .consulta-section table{background:var(--panel); border:1px solid var(--border); border-radius:12px;}
   .consulta-section table{overflow:hidden;}
+  /* La app pone white-space:nowrap a todas las celdas: en los informes de
+     Consultas el texto largo (Detalle, motivo…) se salía por la derecha. */
+  .consulta-table{width:100%;}
+  /* ---- Consulta «Permisos de conducir» (v51) ---- */
+  .perm-fuente{font-size:12.5px;border-radius:8px;padding:7px 10px;margin:4px 0 12px;background:var(--accent-soft);color:var(--accent-bright);}
+  .perm-fuente.mal{background:var(--warn-soft);color:var(--warn);}
+  .perm-clases{display:flex;flex-wrap:wrap;gap:6px;}
+  .perm-clases label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border-light);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--panel);}
+  .perm-clases label.on{background:#2E4A21;color:#fff;border-color:#2E4A21;}
+  .perm-clases input{margin:0;}
+  .perm-op{display:inline-flex;align-items:center;gap:7px;font-size:13px;margin:8px 0 4px;cursor:pointer;}
+  .perm-pm{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700;background:var(--panel-2);border:1px solid var(--border-light);margin:1px;white-space:nowrap;}
+  .perm-pm.hit{background:#2E4A21;color:#fff;border-color:#2E4A21;}
+  .perm-raw{display:block;font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .perm-n{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .perm-n.cero{color:var(--text-dim);font-weight:400;}
+  .perm-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;margin:1px 2px 1px 0;}
+  .perm-pill.al{background:var(--danger-soft);color:var(--danger);}
+  .perm-pill.ok{background:var(--accent-soft);color:var(--accent-bright);}
+  .perm-pill.w{background:var(--warn-soft);color:var(--warn);}
+  .perm-pill.m{background:#e9e1f5;color:#5b3d8a;}
+  .consulta-table tr.perm-det td{background:#fafaf4;font-size:12.5px;}
+  .perm-det ul{margin:2px 0;padding-left:18px;}
+  .perm-det li{margin:2px 0;}
+  @media print{
+    body.print-consulta .perm-det.hidden{display:none !important;}
+    body.print-consulta.perm-print-hist .perm-det.hidden{display:table-row !important;}
+    body.print-consulta .perm-ver{display:none !important;}
+  }
+  .consulta-table tbody td{white-space:normal; overflow-wrap:break-word;}
+  .consulta-table tbody td .pelo-badge,
+  .consulta-table tbody td .status-pill,
+  .consulta-table tbody td .expediente-tag{white-space:nowrap;}
+  /* En el móvil la tabla no cabe entera: se desplaza dentro de su bloque
+     en vez de ensanchar toda la página. */
+  @media (max-width:700px){ .consulta-section{overflow-x:auto;} }
   .consulta-section .empty-state{
     background:var(--panel); border:1px solid var(--border); border-radius:12px;
     padding:14px 16px; font-size:12.5px; color:var(--text-dim);
@@ -1230,6 +1280,16 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     padding:6px 8px;border-radius:8px;border:1px solid var(--border-light);
     background:var(--panel-2);color:var(--text);resize:vertical;}
   .seg-exp{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);}
+  /* v51: líneas a mano y todo editable */
+  .seg-sel input[type=date], .seg-sel textarea{width:100%;max-width:100%;box-sizing:border-box;}
+  .seg-sel input[type=date]{background:var(--panel-2);border:1px solid var(--border-light);border-radius:6px;padding:5px 6px;font:inherit;font-size:12.5px;color:var(--text);min-height:34px;}
+  .seg-origen{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;}
+  .seg-origen.man{background:#e9e1f5;color:#5b3d8a;}
+  .seg-origen.san{background:var(--warn-soft);color:var(--warn);}
+  .seg-vacio{background:var(--warn-soft);color:#6b4a0c;border-radius:10px;padding:10px 13px;margin:10px 0;font-size:13px;}
+  .seg-anadir{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0 4px;}
+  .seg-guardado{font-size:12.5px;font-weight:600;color:var(--accent-bright);}
+  .seg-guardado.mal{color:var(--danger);}
   .seg-aviso{font-size:12px;background:var(--warn-soft);border:1px solid #e8d3a0;color:#6b4a0c;
     border-radius:8px;padding:8px 11px;margin-top:12px;}
   /* --- el documento, con el formato del archivo original --- */
@@ -1295,6 +1355,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     body.print-seg{background:#fff;}
     body.print-seg #segWrap{display:block !important;}
     body.print-seg .seg-sel, body.print-seg .seg-aviso, body.print-seg .seg-acciones,
+    body.print-seg .seg-vacio, body.print-seg .seg-anadir,
     body.print-seg .seg-cabecera-form, body.print-seg .chips{display:none !important;}
     body.print-seg .seg-papel{background:#fff;padding:0;}
     body.print-seg .seg-hoja{border:0;padding:0;margin:0;page-break-after:always;}
@@ -2244,6 +2305,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
               <option value="expediente">Consulta de expediente (informe completo)</option>
               <option value="seguimiento">Hoja de seguimiento del alumno</option>
               <option value="reposiciones">Reposiciones: alumnos añadidos y su fecha de reposición</option>
+              <option value="permisos">Permisos de conducir: personal con permiso y su historial</option>
             </select>
           </div>
         </div>
@@ -2328,6 +2390,33 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
             <input type="checkbox" id="consTrabajosSoloVencidosCheck">
             <span>Mostrar solo los vencidos (fecha límite cumplida y todavía sin marcar como hechos)</span>
           </label>
+        </div>
+
+        <div class="hidden" id="consPermisosWrap" style="margin-top:4px;">
+          <div class="perm-fuente" id="consPermFuente"></div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="consPermPeloton">Pelotón</label>
+              <select id="consPermPeloton"><option value="">Todos</option></select>
+            </div>
+            <div class="field">
+              <label for="consPermDestino">Unidad de destino</label>
+              <select id="consPermDestino"><option value="">Todas</option></select>
+            </div>
+            <div class="field">
+              <label for="consPermHistorial">Historial</label>
+              <select id="consPermHistorial">
+                <option value="">Todos</option>
+                <option value="sin">Solo sin sanciones</option>
+                <option value="con">Solo con sanciones</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:4px;">
+            <label>Permiso (marca uno o varios; sin marcar, cualquiera)</label>
+            <div class="perm-clases" id="consPermClases"></div>
+          </div>
+          <label class="perm-op"><input type="checkbox" id="consPermImprimirHist"> Imprimir con el historial desplegado</label>
         </div>
 
         <div class="hidden" id="consExpedienteWrap" style="margin-top:4px;">
@@ -2547,6 +2636,11 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     <div class="modal-card" style="max-width:920px;">
       <div class="modal-header">
         <h3>Ficha del alumno</h3>
+        <div class="ficha-nav hidden" id="fichaNav">
+          <button type="button" class="btn small ghost" id="fichaPrevBtn" title="Alumno anterior (tecla ←)">&#8249; Anterior</button>
+          <span class="ficha-nav-pos" id="fichaNavPos"></span>
+          <button type="button" class="btn small ghost" id="fichaNextBtn" title="Alumno siguiente (tecla →)">Siguiente &#8250;</button>
+        </div>
         <button type="button" class="modal-close" id="fichaCloseBtn">&times;</button>
       </div>
 
@@ -5129,7 +5223,10 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
       btn.addEventListener("click", function(){ reincorporarAlumno(btn.getAttribute("data-reincorporar")); });
     });
     tableBody.querySelectorAll("[data-ficha]").forEach(function(btn){
-      btn.addEventListener("click", function(){ openFicha(btn.getAttribute("data-ficha")); });
+      btn.addEventListener("click", function(){
+        fichaSecuencia = secuenciaFichasRoster();
+        openFicha(btn.getAttribute("data-ficha"));
+      });
     });
     tableBody.querySelectorAll("[data-historial]").forEach(function(btn){
       btn.addEventListener("click", function(){ openHistorial(btn.getAttribute("data-historial")); });
@@ -5820,6 +5917,77 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
   var FICHA_ATTACH_MAX_BYTES = 4 * 1024 * 1024; // 4 MB por archivo adjunto
 
   var fichaNumeroActual = null;
+  // Alumnos por los que se puede pasar con «Anterior / Siguiente»: los que
+  // se ven en el Roster al abrir la ficha, en ese mismo orden (con el filtro,
+  // la búsqueda y la vista —sección o bajas— que haya en ese momento).
+  var fichaSecuencia = [];
+  var fichaNav = document.getElementById("fichaNav");
+  var fichaPrevBtn = document.getElementById("fichaPrevBtn");
+  var fichaNextBtn = document.getElementById("fichaNextBtn");
+  var fichaNavPos = document.getElementById("fichaNavPos");
+
+  function secuenciaFichasRoster(){
+    var vistos = {}, lista = [];
+    tableBody.querySelectorAll("[data-ficha]").forEach(function(b){
+      var n = b.getAttribute("data-ficha");
+      if (n && !vistos[n]){ vistos[n] = true; lista.push(n); }
+    });
+    return lista;
+  }
+
+  function actualizarFichaNav(){
+    var i = fichaSecuencia.indexOf(String(fichaNumeroActual));
+    if (i === -1 || fichaSecuencia.length < 2){ fichaNav.classList.add("hidden"); return; }
+    fichaNav.classList.remove("hidden");
+    fichaNavPos.textContent = (i + 1) + " de " + fichaSecuencia.length;
+    fichaPrevBtn.disabled = i === 0;
+    fichaNextBtn.disabled = i === fichaSecuencia.length - 1;
+  }
+
+  // ¿Se ha cambiado algo de la ficha sin guardar? (datos o foto)
+  function fichaTieneCambios(){
+    if (!fichaNumeroActual) return false;
+    if (fichaPhotoState !== "unchanged") return true;
+    var row = findCadetByNumero(fichaNumeroActual, true);
+    if (!row) return false;
+    var cambiado = false;
+    fichaFieldsGrid.querySelectorAll("[data-fichafield]").forEach(function(inp){
+      if (inp.disabled) return;
+      if (inp.value !== getVal(row, inp.getAttribute("data-fichafield"))) cambiado = true;
+    });
+    return cambiado;
+  }
+
+  function moverFicha(paso){
+    var i = fichaSecuencia.indexOf(String(fichaNumeroActual)), j = i + paso;
+    if (i === -1 || j < 0 || j >= fichaSecuencia.length) return;
+    var guardado = false;
+    if (fichaTieneCambios()){
+      if (!confirm("Hay cambios sin guardar en la ficha del Nº " + fichaNumeroActual + ".\n\nAceptar: guardarlos y pasar al " + (paso > 0 ? "siguiente" : "anterior") + ".\nCancelar: quedarse en esta ficha.")) return;
+      var numPrevio = fichaNumeroActual;
+      fichaSaveBtn.click();
+      guardado = numPrevio;
+    }
+    openFicha(fichaSecuencia[j]);
+    if (guardado){
+      fichaFormMsg.textContent = "Guardados los cambios del Nº " + guardado + ".";
+      fichaFormMsg.className = "form-msg ok";
+    }
+    var card = fichaModal.querySelector(".modal-card");
+    if (card) card.scrollTop = 0;
+    fichaModal.scrollTop = 0;
+  }
+  fichaPrevBtn.addEventListener("click", function(){ moverFicha(-1); });
+  fichaNextBtn.addEventListener("click", function(){ moverFicha(1); });
+  document.addEventListener("keydown", function(e){
+    if (fichaModal.classList.contains("hidden")) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    e.preventDefault();
+    moverFicha(e.key === "ArrowLeft" ? -1 : 1);
+  });
+
   var fichaPhotoState = "unchanged"; // "unchanged" | "removed" | dataURL de la nueva foto
   var fichaCameraStream = null;
 
@@ -5843,6 +6011,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     fichaFormMsg.textContent = "";
     fichaFormMsg.className = "form-msg";
     fichaAttachHint.classList.add("hidden");
+    actualizarFichaNav();
     fichaModal.classList.remove("hidden");
 
     fetchRosterFromServer().catch(function(){ /* si falla, seguimos con lo que ya había en memoria */ }).then(function(){
@@ -10044,9 +10213,20 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
   // (rangosSolapan ya está definido arriba, junto a buscarFechasCoincidentes —
   // un único criterio de solape para coincidencias y consultas, basado en dayjs.)
 
-  function sortByApellido(list){
+  // Orden de los alumnos en las consultas: por número de protocolo
+  // ascendente (32003, 32042, 32044…). A igual número (el mismo alumno con
+  // dos registros), primero el que empieza antes.
+  function numeroDeOrden(n){
+    var d = String(n == null ? "" : n).replace(/\D/g, "");
+    return d ? parseInt(d, 10) : Infinity;
+  }
+  function ordenarPorNumero(list){
     return list.slice().sort(function(a, b){
-      return (String(a.ape1 || "") + String(a.ape2 || "")).localeCompare(String(b.ape1 || "") + String(b.ape2 || ""), "es");
+      var na = numeroDeOrden(a.numero), nb = numeroDeOrden(b.numero);
+      if (na !== nb) return na < nb ? -1 : 1;
+      var c = String(a.numero || "").localeCompare(String(b.numero || ""), "es", { numeric: true });
+      if (c) return c;
+      return String(a.desde || "").localeCompare(String(b.desde || ""));
     });
   }
 
@@ -10071,7 +10251,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     return lista.map(function(a){
       var partIds = a.participantes || [];
       var numeros = invertir ? todos.filter(function(n){ return partIds.indexOf(n) === -1; }) : partIds;
-      return { actividad: a, personas: sortByApellido(numeros.map(resolverAlumno)) };
+      return { actividad: a, personas: ordenarPorNumero(numeros.map(resolverAlumno)) };
     });
   }
 
@@ -10232,7 +10412,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
         });
       });
     });
-    return sortByApellido(rows);
+    return ordenarPorNumero(rows);
   }
 
   function renderConsultaArrestoPendienteResultados(rows){
@@ -10270,7 +10450,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     var grupos = [];
     sanciones.forEach(function(r){
       if (r.medidaCorrectora !== "Arresto" || !r.arrestoPendiente) return;
-      var alumnos = sortByApellido((r.alumnos || []).map(function(al){
+      var alumnos = ordenarPorNumero((r.alumnos || []).map(function(al){
         return { numero: al.numero, ape1: al.ape1, ape2: al.ape2, nombre: al.nombre, peloton: al.peloton };
       }));
       grupos.push({ expediente: r.expediente, fecha: r.fecha, motivo: r.motivo, alumnos: alumnos, sancionId: r.id });
@@ -10340,11 +10520,9 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
         });
       });
     });
-    rows = sortByApellido(rows);
-    rows.sort(function(a, b){
-      function rango(row){ return row.vencido ? 0 : (row.hecho ? 2 : 1); }
-      return rango(a) - rango(b);
-    });
+    // Por número de protocolo ascendente; el estado (vencido / pendiente /
+    // hecho) se ve en su columna.
+    rows = ordenarPorNumero(rows);
     return rows;
   }
 
@@ -10454,6 +10632,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
 
   function alumnosTablaHtml(alumnos){
     if (!alumnos || !alumnos.length) return '<div class="empty-state">Sin alumnos en este registro.</div>';
+    alumnos = ordenarPorNumero(alumnos);
     return '<table class="consulta-table"><thead><tr><th>Número</th><th>Alumno</th><th>Pelotón</th></tr></thead><tbody>' +
       alumnos.map(function(al){
         return "<tr><td>" + escapeHtml(String(al.numero || "—")) + "</td><td>" +
@@ -10594,9 +10773,9 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     });
 
     return {
-      rebajados: sortByApellido(rebResult),
-      refuerzo: sortByApellido(refResult),
-      sancionados: sortByApellido(sanResult)
+      rebajados: ordenarPorNumero(rebResult),
+      refuerzo: ordenarPorNumero(refResult),
+      sancionados: ordenarPorNumero(sanResult)
     };
   }
 
@@ -10718,6 +10897,219 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     consResultadosWrap.classList.remove("hidden");
   }
 
+  // ================= CONSULTA «PERMISOS DE CONDUCIR» (v51) =================
+  // El permiso de cada alumno sale de su ficha personal: la pregunta del
+  // cuestionario de inicio de curso (QR) cuyo nombre contiene «permiso» o
+  // «carnet». Solo cuenta el personal que tiene algún permiso. Junto a cada
+  // alumno va un resumen de su historial y, desplegado, el detalle.
+  var PERM_CLASES = ["AM", "A1", "A2", "A", "B", "BE", "C1", "C1E", "C", "CE", "D1", "D1E", "D", "DE"];
+  var PERM_RE_CAMPO = /PERMISO|CARNE?T/;
+  var consPermisosWrap = document.getElementById("consPermisosWrap");
+  var consPermFuente = document.getElementById("consPermFuente");
+  var consPermPeloton = document.getElementById("consPermPeloton");
+  var consPermDestino = document.getElementById("consPermDestino");
+  var consPermHistorial = document.getElementById("consPermHistorial");
+  var consPermClases = document.getElementById("consPermClases");
+  var consPermImprimirHist = document.getElementById("consPermImprimirHist");
+  var permSeleccion = {};
+
+  // Texto del permiso de un alumno: primero la pregunta del cuestionario;
+  // si no la hay, una columna del listado con ese nombre.
+  function permTextoDe(row){
+    var c = row._cuestionario || {}, campo = null, valor = "";
+    Object.keys(c).forEach(function(h){ if (!campo && PERM_RE_CAMPO.test(stripAccents(h))){ campo = h; valor = c[h]; } });
+    if (!campo){
+      (state.headers || []).forEach(function(h){ if (!campo && PERM_RE_CAMPO.test(stripAccents(String(h)))){ campo = h; valor = getVal(row, h); } });
+    }
+    return { campo: campo, texto: String(valor == null ? "" : valor).trim() };
+  }
+  // «B, C+E y C1» -> ["B", "CE", "C1"]. «No», «ninguno» o vacío -> sin permiso.
+  function permClasesDe(texto){
+    var t = " " + stripAccents(texto) + " ";
+    if (/^\s*(NO|NINGUNO|NINGUNA|NO TENGO|SIN PERMISO|-|—|N\/A)\s*$/.test(t)) return { clases: [], tiene: false };
+    t = t.replace(/\b(AM|A1|A2|A|B|C1|C|D1|D)\s*\+\s*E\b/g, "$1E");
+    // «DE» y «A» también son palabras («B de coche», «de 2019 a 2020»): si la
+    // respuesta es una frase y no solo una lista de clases, no se cuentan.
+    var palabras = t.split(/[^A-Z0-9]+/).filter(Boolean);
+    var soloLista = palabras.every(function(w){
+      return PERM_CLASES.indexOf(w) !== -1 || /^(Y|E|O|EL|LA|LOS|LAS|CLASE|CLASES|TIPO|PERMISO|PERMISOS|CARNET|CARNE|TENGO|SI)$/.test(w);
+    });
+    var out = [], re = /(^|[^A-Z0-9])(AM|A1|A2|BE|C1E|C1|CE|D1E|D1|DE|A|B|C|D)(?=[^A-Z0-9]|$)/g, m;
+    while ((m = re.exec(t))){
+      var cl = m[2];
+      if ((cl === "DE" || cl === "A") && !soloLista){ re.lastIndex = m.index + m[0].length; continue; }
+      if (out.indexOf(cl) === -1) out.push(cl);
+      re.lastIndex = m.index + m[0].length;
+    }
+    out.sort(function(a, b){ return PERM_CLASES.indexOf(a) - PERM_CLASES.indexOf(b); });
+    return { clases: out, tiene: out.length > 0 || /[A-Z0-9]/.test(t.replace(/\b(NO|NINGUNO|NINGUNA|TENGO|SIN|PERMISO)\b/g, "")) };
+  }
+  function permAlumnosConPermiso(){
+    var k = state.keys;
+    return (state.rows || []).map(function(row){
+      var pt = permTextoDe(row), pc = permClasesDe(pt.texto);
+      return {
+        row: row, numero: getVal(row, k.numero), ape1: getVal(row, k.ape1), ape2: getVal(row, k.ape2), nombre: getVal(row, k.nombre),
+        peloton: getVal(row, k.peloton), destino: k.unidad ? getVal(row, k.unidad) : "",
+        campo: pt.campo, texto: pt.texto, clases: pc.clases, tiene: !!pt.texto && pc.tiene
+      };
+    }).filter(function(a){ return a.tiene; });
+  }
+  function permHistorialDe(numero){
+    var num = String(numero), alertas = (typeof computeSanctionAlerts === "function") ? computeSanctionAlerts() : {};
+    var san = sanciones.filter(function(r){ return (r.alumnos || []).some(function(al){ return String(al.numero) === num; }); });
+    var ref = refuerzos.filter(function(r){ return (r.alumnos || []).some(function(al){ return String(al.numero) === num; }); });
+    var reb = rebajes.filter(function(r){ return String(r.numero) === num; });
+    var porFecha = function(campo){ return function(a, b){ return String(a[campo] || "").localeCompare(String(b[campo] || "")); }; };
+    san.sort(porFecha("fecha")); ref.sort(porFecha("fechaInicio")); reb.sort(porFecha("fechaInicio"));
+    var g = seguimientos[num] || {};
+    return {
+      sanciones: san,
+      leves: san.filter(function(r){ return r.tipoFalta === "LEVE"; }).length,
+      graves: san.filter(function(r){ return r.tipoFalta === "GRAVE"; }).length,
+      arrestos: san.filter(function(r){ return r.medidaCorrectora === "Arresto"; }),
+      refuerzos: ref, rebajes: reb,
+      trabajosVencidos: san.filter(function(r){ return trabajoVencidoDe(r, num); }).length,
+      alerta: !!(alertas[num] && alertas[num].hasAlert),
+      manuales: (g.manuales || []).slice().sort(porFecha("fecha"))
+    };
+  }
+
+  function prepararConsultaPermisos(){
+    var lista = permAlumnosConPermiso();
+    var campos = {};
+    lista.forEach(function(a){ if (a.campo) campos[a.campo] = true; });
+    var nombres = Object.keys(campos);
+    if (!state.rows.length){
+      consPermFuente.className = "perm-fuente mal";
+      consPermFuente.textContent = "Primero hay que cargar el listado de alumnos.";
+    } else if (!nombres.length){
+      consPermFuente.className = "perm-fuente mal";
+      consPermFuente.textContent = "Ningún alumno tiene el permiso de conducir en su ficha. Sale de la pregunta «Permisos de conducir» del cuestionario de inicio de curso: carga las respuestas desde Roster → «Cuestionario inicio de curso…».";
+    } else {
+      consPermFuente.className = "perm-fuente";
+      consPermFuente.textContent = "✔ Permisos leídos de «" + nombres.join("», «") + "» (ficha de cada alumno): " + lista.length + (lista.length === 1 ? " alumno tiene" : " alumnos tienen") + " algún permiso.";
+    }
+    function opciones(sel, valores, todos){
+      var actual = sel.value;
+      sel.innerHTML = '<option value="">' + todos + '</option>' + valores.map(function(v){
+        return '<option value="' + escapeHtml(v.v) + '">' + escapeHtml(v.t) + '</option>';
+      }).join("");
+      if (valores.some(function(v){ return v.v === actual; })) sel.value = actual;
+    }
+    var pel = {}, des = {};
+    lista.forEach(function(a){
+      if (a.peloton) pel[a.peloton] = (pel[a.peloton] || 0) + 1;
+      var d = a.destino.trim(); if (d) des[d] = (des[d] || 0) + 1;
+    });
+    opciones(consPermPeloton, Object.keys(pel).sort(function(a, b){ return a.localeCompare(b, "es", { numeric: true }); })
+      .map(function(p){ return { v: p, t: "Pelotón " + p + " (" + pel[p] + ")" }; }), "Todos");
+    opciones(consPermDestino, Object.keys(des).sort(function(a, b){ return a.localeCompare(b, "es", { numeric: true }); })
+      .map(function(d){ return { v: d, t: d + " (" + des[d] + ")" }; }), "Todas");
+    consPermClases.innerHTML = PERM_CLASES.map(function(c){
+      return '<label class="' + (permSeleccion[c] ? "on" : "") + '"><input type="checkbox" data-permclase="' + c + '"' + (permSeleccion[c] ? " checked" : "") + '>' + c + '</label>';
+    }).join("");
+    consPermClases.querySelectorAll("[data-permclase]").forEach(function(cb){
+      cb.addEventListener("change", function(){
+        permSeleccion[cb.getAttribute("data-permclase")] = cb.checked;
+        cb.parentNode.classList.toggle("on", cb.checked);
+      });
+    });
+  }
+
+  function computeConsultaPermisos(){
+    var pel = consPermPeloton.value, des = consPermDestino.value, hist = consPermHistorial.value;
+    var clases = PERM_CLASES.filter(function(c){ return permSeleccion[c]; });
+    var lista = permAlumnosConPermiso().filter(function(a){
+      if (pel && a.peloton !== pel) return false;
+      if (des && a.destino.trim() !== des) return false;
+      if (clases.length && !clases.some(function(c){ return a.clases.indexOf(c) !== -1; })) return false;
+      return true;
+    }).map(function(a){ a.hist = permHistorialDe(a.numero); return a; }).filter(function(a){
+      if (hist === "sin") return a.hist.sanciones.length === 0;
+      if (hist === "con") return a.hist.sanciones.length > 0;
+      return true;
+    });
+    return { filas: ordenarPorNumero(lista), clases: clases, peloton: pel, destino: des, historial: hist };
+  }
+
+  function renderConsultaPermisos(data){
+    var filtros = [];
+    filtros.push(data.clases.length ? "permiso " + data.clases.join(" o ") : "cualquier permiso");
+    filtros.push(data.destino ? "destino " + data.destino : "todos los destinos");
+    filtros.push(data.peloton ? "pelotón " + data.peloton : "todos los pelotones");
+    if (data.historial === "sin") filtros.push("solo sin sanciones");
+    if (data.historial === "con") filtros.push("solo con sanciones");
+    var n = data.filas.length;
+    var html = '<div class="consulta-report-header">' +
+      '<div class="consulta-report-title">' + tituloUnidadInforme() + '</div>' +
+      '<div class="consulta-report-sub">Personal con permiso de conducir · ' + escapeHtml(filtros.join(" · ")) + '</div>' +
+      '<div class="consulta-report-meta">Total: ' + n + (n === 1 ? " alumno" : " alumnos") + ' · Generado el ' + formatDateDisplay(todayIso()) + ' · Solo sale el personal que tiene algún permiso</div>' +
+      '</div>';
+    var body;
+    if (!n){
+      body = '<div class="empty-state">Nadie cumple esos filtros.</div>';
+    } else {
+      body = '<table class="consulta-table consulta-permisos"><thead><tr>' +
+        '<th>Número</th><th>Alumno</th><th>Pelotón</th><th>Destino</th><th>Permisos</th><th>Sanciones</th><th>Arrestos</th><th>Refuerzos</th><th>Rebajes</th><th>Datos relevantes</th><th class="no-print"></th>' +
+        '</tr></thead><tbody>' + data.filas.map(function(a, i){
+          var h = a.hist;
+          var permisos = a.clases.length
+            ? a.clases.map(function(c){ return '<span class="perm-pm' + (data.clases.indexOf(c) !== -1 ? " hit" : "") + '">' + c + '</span>'; }).join("")
+            : '<span class="perm-pm">?</span>';
+          function num(x){ return '<span class="perm-n' + (x ? "" : " cero") + '">' + x + '</span>'; }
+          var rel = [];
+          if (h.alerta) rel.push('<span class="perm-pill al">Alerta por reincidencia</span>');
+          if (h.trabajosVencidos) rel.push('<span class="perm-pill w">Trabajo vencido</span>');
+          if (h.manuales.length) rel.push('<span class="perm-pill m">Hoja de seguimiento: ' + h.manuales.length + (h.manuales.length === 1 ? " anotación" : " anotaciones") + '</span>');
+          if (!h.sanciones.length && !h.refuerzos.length && !h.rebajes.length) rel.push('<span class="perm-pill ok">Sin incidencias</span>');
+          else if (!h.alerta) rel.push('<span class="perm-pill ok">Sin alerta</span>');
+          var detalle = [];
+          h.sanciones.forEach(function(r){
+            detalle.push("<li><b>Sanción</b> Exp. Nº " + escapeHtml(String(r.expediente)) + " · " + formatDateDisplay(r.fecha) + " · " + (r.tipoFalta === "GRAVE" ? "Grave" : "Leve") +
+              " · " + escapeHtml(r.motivo || r.fundamento || "") + " · Medida: " + escapeHtml(formatMedidaCorrectora(r)) + "</li>");
+          });
+          h.refuerzos.forEach(function(r){
+            detalle.push("<li><b>Refuerzo</b> " + formatDateDisplay(r.fechaInicio) + " a " + formatDateDisplay(r.fechaFin) + " · " +
+              escapeHtml([r.tipo, r.horaInicio, r.duracion ? r.duracion + " h/día" : ""].filter(Boolean).join(" · ")) + "</li>");
+          });
+          h.rebajes.forEach(function(r){
+            var cats = CATEGORY_DEFS.filter(function(c){ return r.categorias && r.categorias[c.key]; }).map(function(c){ return c.label; });
+            detalle.push("<li><b>Rebaje</b> " + formatDateDisplay(r.fechaInicio) + (r.fechaFin ? " a " + formatDateDisplay(r.fechaFin) : "") + " · " + escapeHtml((r.total ? "Total/clase" : cats.join(", ")) || "—") + "</li>");
+          });
+          h.manuales.forEach(function(m){
+            detalle.push("<li><b>Hoja de seguimiento</b> " + (m.fecha ? formatDateDisplay(m.fecha) : "") + " · " + escapeHtml([m.motivo, m.observaciones].filter(Boolean).join(" · ")) + "</li>");
+          });
+          return "<tr>" +
+            "<td>" + escapeHtml(String(a.numero)) + "</td>" +
+            "<td>" + alumnoLineaHtml(a.numero, escapeHtml([a.ape1, a.ape2].filter(Boolean).join(" ")) + ", " + escapeHtml(a.nombre || "")) + "</td>" +
+            "<td>" + (a.peloton ? '<span class="pelo-badge">' + escapeHtml(a.peloton) + '</span>' : "—") + "</td>" +
+            "<td>" + escapeHtml(a.destino || "—") + "</td>" +
+            "<td>" + permisos + '<span class="perm-raw">' + escapeHtml(a.texto) + "</span></td>" +
+            "<td>" + num(h.sanciones.length) + (h.graves ? ' <span class="perm-pill al">' + h.graves + (h.graves === 1 ? " grave" : " graves") + "</span>" : "") + (h.leves ? ' <span class="perm-pill w">' + h.leves + (h.leves === 1 ? " leve" : " leves") + "</span>" : "") + "</td>" +
+            "<td>" + num(h.arrestos.length) + "</td>" +
+            "<td>" + num(h.refuerzos.length) + "</td>" +
+            "<td>" + num(h.rebajes.length) + "</td>" +
+            "<td>" + rel.join(" ") + "</td>" +
+            '<td class="no-print">' + (detalle.length ? '<button type="button" class="btn small ghost perm-ver" data-permdet="' + i + '">Ver historial</button>' : "") + "</td>" +
+            "</tr>" +
+            (detalle.length ? '<tr class="perm-det hidden" data-permdetfila="' + i + '"><td colspan="11"><ul>' + detalle.join("") + "</ul></td></tr>" : "");
+        }).join("") + "</tbody></table>";
+    }
+    html += '<div class="consulta-section"><h4>Personal con permiso <span class="historial-count">' + n + '</span></h4>' + body + '</div>';
+    consResultados.innerHTML = html;
+    consResultadosWrap.classList.remove("hidden");
+    consResultados.querySelectorAll("[data-permdet]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var fila = consResultados.querySelector('[data-permdetfila="' + b.getAttribute("data-permdet") + '"]');
+        if (!fila) return;
+        var abrir = fila.classList.contains("hidden");
+        fila.classList.toggle("hidden", !abrir);
+        b.textContent = abrir ? "Ocultar historial" : "Ver historial";
+      });
+    });
+  }
+
   // ================= HOJA DE SEGUIMIENTO =================
   // Replica el formato del archivo de la Sección: cabecera con protocolo,
   // filiación, ciclo, compañía, sección y foto, y una tabla de FECHA ·
@@ -10730,12 +11122,17 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
   // Lo que el usuario elige y reescribe se guarda por alumno EN EL SERVIDOR
   // (/api/seguimientos), para poder volver luego a la hoja y seguir
   // editándola en vez de empezar de cero. Mismo formato que el HTML local.
-  var seguimientos = {};   // numero -> { lineas: { sancionId: {incluida, observaciones} }, actualizado }
+  // numero -> { lineas: { sancionId: {incluida, observaciones, fecha?, motivo?} },
+  //             manuales: [ {id, fecha, motivo, observaciones, incluida} ], actualizado }
+  // «lineas»: cómo se quiere cada sanción EN LA HOJA (fecha, motivo y texto se
+  // pueden cambiar sin tocar el expediente). «manuales»: líneas escritas a mano
+  // (v51), para alumnos sin sanciones o para añadir cualquier otra anotación.
+  var seguimientos = {};
   var segCiclo = "";       // «Ciclo» de la sección, sale en la cabecera
   var segCargadas = null;  // promesa de la primera carga
 
   var segNumero = null;
-  var segLineas = [];   // { id, fecha, motivo, observaciones, incluida }
+  var segLineas = [];   // { id, origen:"san"|"man", expediente?, fecha, motivo, observaciones, incluida, orig? }
 
   function cargarSeguimientos(){
     if (!segCargadas){
@@ -10747,29 +11144,39 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     return segCargadas || Promise.resolve();
   }
   function segGuardarEstado(){
-    if (segNumero == null) return;
-    var lineas = {};
+    if (segNumero == null) return false;
+    var lineas = {}, manuales = [];
     segLineas.forEach(function(l){
-      lineas[l.id] = { incluida: !!l.incluida, observaciones: l.observaciones || "" };
+      if (l.origen === "man"){
+        manuales.push({ id: l.id, fecha: l.fecha || "", motivo: l.motivo || "", observaciones: l.observaciones || "", incluida: !!l.incluida });
+        return;
+      }
+      var e = { incluida: !!l.incluida, observaciones: l.observaciones || "" };
+      // Fecha y motivo solo se guardan si se han cambiado respecto al expediente.
+      if (l.orig && l.fecha !== l.orig.fecha) e.fecha = l.fecha;
+      if (l.orig && l.motivo !== l.orig.motivo) e.motivo = l.motivo;
+      lineas[l.id] = e;
     });
     var num = String(segNumero);
-    seguimientos[num] = { lineas: lineas, actualizado: new Date().toISOString() };
+    seguimientos[num] = { lineas: lineas, manuales: manuales, actualizado: new Date().toISOString() };
     fetch("/api/seguimientos/" + encodeURIComponent(num), {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lineas: lineas })
+      body: JSON.stringify({ lineas: lineas, manuales: manuales })
     }).then(function(r){
       if (!r.ok) throw new Error("guardar");
       return r.json();
     }).then(function(d){
       if (d && d.seguimiento) seguimientos[num] = d.seguimiento;
     }).catch(function(){
+      segMarcarGuardado(false);
       alert("No se ha podido guardar la hoja de seguimiento en el servidor. Revisa la conexión y vuelve a intentarlo.");
     });
+    return true;
   }
   function segTieneHoja(numero){
     var g = seguimientos[String(numero)];
-    return !!(g && g.lineas && Object.keys(g.lineas).length);
+    return !!(g && ((g.lineas && Object.keys(g.lineas).length) || (g.manuales && g.manuales.length)));
   }
 
   // Texto de partida de las observaciones de una sanción.
@@ -10785,24 +11192,31 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     return (r.motivo && r.motivo.trim()) || (r.fundamento || "").trim();
   }
 
-  // Todas las sanciones del alumno, ordenadas por fecha, listas para elegir.
+  // Las sanciones del alumno más sus líneas a mano, ordenadas por fecha.
   function segConstruirLineas(numero){
     var num = String(numero);
-    var guardado = (seguimientos[num] && seguimientos[num].lineas) || {};
+    var g = seguimientos[num] || {};
+    var guardado = g.lineas || {};
     var lista = [];
     sanciones.forEach(function(r){
       if (!(r.alumnos || []).some(function(al){ return String(al.numero) === num; })) return;
       var previo = guardado[r.id];
+      var orig = { fecha: r.fecha || "", motivo: segMotivoDe(r), observaciones: segObservacionesDe(r) };
       lista.push({
         id: r.id,
+        origen: "san",
         expediente: r.expediente,
-        fecha: r.fecha,
-        motivo: segMotivoDe(r),
         // Si ya se editó esta hoja antes, se recupera tal cual se dejó; las
         // sanciones nuevas entran marcadas y con el texto del expediente.
-        observaciones: previo ? previo.observaciones : segObservacionesDe(r),
-        incluida: previo ? !!previo.incluida : true
+        fecha: previo && previo.fecha != null ? previo.fecha : orig.fecha,
+        motivo: previo && previo.motivo != null ? previo.motivo : orig.motivo,
+        observaciones: previo ? previo.observaciones : orig.observaciones,
+        incluida: previo ? !!previo.incluida : true,
+        orig: orig
       });
+    });
+    (g.manuales || []).forEach(function(m){
+      lista.push({ id: m.id, origen: "man", fecha: m.fecha || "", motivo: m.motivo || "", observaciones: m.observaciones || "", incluida: m.incluida !== false });
     });
     lista.sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)); });
     return lista;
@@ -10874,16 +11288,49 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
       '</div>';
   }
 
+  // Las líneas que van a la hoja, por fecha (aunque se acabe de cambiar una).
+  function segElegidasOrdenadas(){
+    return segLineas.map(function(l, i){ return { l: l, i: i }; })
+      .filter(function(x){ return x.l.incluida; })
+      .sort(function(a, b){ return String(a.l.fecha || "").localeCompare(String(b.l.fecha || "")) || a.i - b.i; })
+      .map(function(x){ return x.l; });
+  }
+  function segPapelHtml(){
+    var alumno = segDatosAlumno(segNumero);
+    var paginas = segPaginar(segElegidasOrdenadas());
+    return paginas.map(function(pag, i){ return segHojaHtml(pag, i, paginas.length, alumno); }).join("");
+  }
+  // Tras editar un campo: se guarda y se repinta solo la hoja de abajo, sin
+  // rehacer la tabla (así no se pierde el cursor al pasar de un campo a otro).
+  function segRefrescarPapel(){
+    var ok = segGuardarEstado();
+    var papel = document.getElementById("segPapel");
+    if (papel) papel.innerHTML = segPapelHtml();
+    segMarcarGuardado(ok);
+  }
+  function segMarcarGuardado(ok){
+    var el = document.getElementById("segGuardado");
+    if (!el) return;
+    // Servidor: el guardado va por /api/seguimientos; si falla se avisa aquí.
+    el.textContent = ok === false ? "No se ha podido guardar en el servidor." : "✔ Guardado con el alumno " + segNumero;
+    el.className = "seg-guardado" + (ok === false ? " mal" : "");
+  }
+
   function segRenderizar(){
     var cont = document.getElementById("segBody");
     if (!cont || segNumero == null) return;
+    // Al repintar la tabla entera, las líneas se colocan por fecha.
+    segLineas = segLineas.map(function(l, i){ return { l: l, i: i }; })
+      .sort(function(a, b){ return String(a.l.fecha || "").localeCompare(String(b.l.fecha || "")) || a.i - b.i; })
+      .map(function(x){ return x.l; });
     var alumno = segDatosAlumno(segNumero);
     var elegidas = segLineas.filter(function(l){ return l.incluida; });
     var paginas = segPaginar(elegidas);
 
     var h = [];
     h.push('<div class="chips">' +
-      '<span class="chip">' + segLineas.length + (segLineas.length === 1 ? ' sanción registrada' : ' sanciones registradas') + '</span>' +
+      '<span class="chip">' + segLineas.filter(function(l){ return l.origen === "san"; }).length + (segLineas.filter(function(l){ return l.origen === "san"; }).length === 1 ? ' sanción' : ' sanciones') + '</span>' +
+      '<span class="chip">' + segLineas.filter(function(l){ return l.origen === "man"; }).length + ' a mano</span>' +
       '<span class="chip">' + elegidas.length + ' seleccionada' + (elegidas.length === 1 ? '' : 's') + '</span>' +
       '<span class="chip">' + paginas.length + ' página' + (paginas.length === 1 ? '' : 's') + '</span>' +
       (alumno.ciclo ? '' : '<span class="chip" style="background:var(--warn-soft);color:var(--warn);border-color:#e8d3a0;">Sin ciclo: escríbelo en el campo «Ciclo»</span>') +
@@ -10893,29 +11340,37 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
         : '') +
       '</div>');
 
-    if (!segLineas.length){
-      h.push('<div class="empty-state">Este alumno no tiene ninguna sanción registrada.</div>');
-    } else {
+    var nSan = segLineas.filter(function(l){ return l.origen === "san"; }).length;
+    if (!nSan){
+      h.push('<div class="seg-vacio">Este alumno no tiene ninguna sanción registrada. Puedes escribir las líneas de la hoja a mano: se guardan con el alumno y aparecen cada vez que abras su hoja.</div>');
+    }
+    if (segLineas.length){
       h.push('<table class="seg-sel"><thead><tr>' +
-        '<th style="width:4%;"></th><th style="width:11%;">Fecha</th><th style="width:7%;">Exp.</th>' +
-        '<th style="width:33%;">Motivo</th><th style="width:45%;">Observaciones (editables)</th>' +
+        '<th style="width:4%;"></th><th style="width:15%;">Fecha</th><th style="width:10%;">Origen</th>' +
+        '<th style="width:27%;">Motivo</th><th style="width:33%;">Observaciones</th><th style="width:11%;"></th>' +
         '</tr></thead><tbody>' +
         segLineas.map(function(l, i){
-          return '<tr class="' + (l.incluida ? '' : 'off') + '">' +
-            '<td><input type="checkbox" class="seg-check" data-i="' + i + '"' +
-              (l.incluida ? ' checked' : '') + '></td>' +
-            '<td class="seg-c-fecha">' + escapeHtml(formatDateDisplay(l.fecha)) + '</td>' +
-            '<td><span class="seg-exp">Nº ' + escapeHtml(String(l.expediente)) + '</span></td>' +
-            '<td>' + escapeHtml(l.motivo || "—") + '</td>' +
-            '<td><textarea class="seg-obs" data-i="' + i + '" rows="2">' + escapeHtml(l.observaciones || "") + '</textarea></td>' +
+          var cambiada = l.origen === "san" && l.orig &&
+            (l.fecha !== l.orig.fecha || l.motivo !== l.orig.motivo || l.observaciones !== l.orig.observaciones);
+          return '<tr class="' + (l.incluida ? '' : 'off') + '" data-segid="' + escapeHtml(String(l.id)) + '">' +
+            '<td><input type="checkbox" class="seg-check" data-i="' + i + '"' + (l.incluida ? ' checked' : '') + ' title="Incluir en la hoja"></td>' +
+            '<td><input type="date" class="seg-in" data-campo="fecha" data-i="' + i + '" value="' + escapeHtml(l.fecha || "") + '"></td>' +
+            '<td>' + (l.origen === "man"
+              ? '<span class="seg-origen man">A mano</span>'
+              : '<span class="seg-origen san">Exp. Nº ' + escapeHtml(String(l.expediente)) + '</span>') + '</td>' +
+            '<td><textarea class="seg-in" data-campo="motivo" data-i="' + i + '" rows="2" placeholder="Motivo">' + escapeHtml(l.motivo || "") + '</textarea></td>' +
+            '<td><textarea class="seg-in seg-obs" data-campo="observaciones" data-i="' + i + '" rows="2" placeholder="Observaciones">' + escapeHtml(l.observaciones || "") + '</textarea></td>' +
+            '<td>' + (l.origen === "man"
+              ? '<button type="button" class="btn small danger-ghost seg-quitar" data-i="' + i + '">Quitar</button>'
+              : (cambiada ? '<button type="button" class="btn small ghost seg-restablecer" data-i="' + i + '" title="Volver a la fecha, el motivo y el texto del expediente">Restablecer</button>' : '')) + '</td>' +
           '</tr>';
         }).join("") + '</tbody></table>');
-      h.push('<div class="seg-aviso">Las observaciones salen del expediente tal cual están. Lo que escribas aquí es lo que irá al documento; el expediente original no se toca.</div>');
+      if (nSan) h.push('<div class="seg-aviso">Las líneas de sanciones salen del expediente. Lo que cambies aquí (fecha, motivo u observaciones) es lo que irá al documento; el expediente original no se toca. «Restablecer» vuelve al texto del expediente.</div>');
     }
+    h.push('<div class="seg-anadir"><button type="button" class="btn ghost" id="segAnadirBtn">+ Añadir línea</button>' +
+      '<span class="seg-guardado" id="segGuardado"></span></div>');
 
-    h.push('<div class="seg-papel">' + paginas.map(function(pag, i){
-      return segHojaHtml(pag, i, paginas.length, alumno);
-    }).join("") + '</div>');
+    h.push('<div class="seg-papel" id="segPapel">' + segPapelHtml() + '</div>');
 
     h.push('<div class="form-actions seg-acciones">' +
       '<button type="button" class="btn primary" id="segDescargarBtn"' +
@@ -10934,17 +11389,50 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
       cb.addEventListener("change", function(){
         var i = parseInt(cb.getAttribute("data-i"), 10);
         if (segLineas[i]) segLineas[i].incluida = cb.checked;
-        segGuardarEstado();
+        var ok = segGuardarEstado();
         segRenderizar();
+        segMarcarGuardado(ok);
       });
     });
-    cont.querySelectorAll(".seg-obs").forEach(function(ta){
-      ta.addEventListener("input", function(){
-        var i = parseInt(ta.getAttribute("data-i"), 10);
-        if (segLineas[i]) segLineas[i].observaciones = ta.value;
+    cont.querySelectorAll(".seg-in").forEach(function(el){
+      var campo = el.getAttribute("data-campo");
+      el.addEventListener("input", function(){
+        var i = parseInt(el.getAttribute("data-i"), 10);
+        if (segLineas[i]) segLineas[i][campo] = el.value;
       });
-      // Al salir del campo se repinta la vista previa con el texto nuevo.
-      ta.addEventListener("blur", function(){ segGuardarEstado(); segRenderizar(); });
+      el.addEventListener("change", segRefrescarPapel);
+      el.addEventListener("blur", segRefrescarPapel);
+    });
+    cont.querySelectorAll(".seg-quitar").forEach(function(b){
+      b.addEventListener("click", function(){
+        var i = parseInt(b.getAttribute("data-i"), 10), l = segLineas[i];
+        if (!l) return;
+        if ((l.motivo || l.observaciones) && !confirm("¿Quitar la línea del " + (l.fecha ? formatDateDisplay(l.fecha) : "(sin fecha)") + "?" + (l.motivo ? "\n\n«" + l.motivo + "»" : ""))) return;
+        segLineas.splice(i, 1);
+        var ok = segGuardarEstado();
+        segRenderizar();
+        segMarcarGuardado(ok);
+      });
+    });
+    cont.querySelectorAll(".seg-restablecer").forEach(function(b){
+      b.addEventListener("click", function(){
+        var l = segLineas[parseInt(b.getAttribute("data-i"), 10)];
+        if (!l || !l.orig) return;
+        l.fecha = l.orig.fecha; l.motivo = l.orig.motivo; l.observaciones = l.orig.observaciones;
+        var ok = segGuardarEstado();
+        segRenderizar();
+        segMarcarGuardado(ok);
+      });
+    });
+    var anadir = cont.querySelector("#segAnadirBtn");
+    if (anadir) anadir.addEventListener("click", function(){
+      var nueva = { id: "m" + uid(), origen: "man", fecha: todayIso(), motivo: "", observaciones: "", incluida: true };
+      segLineas.push(nueva);
+      var ok = segGuardarEstado();
+      segRenderizar();
+      segMarcarGuardado(ok);
+      var fila = cont.querySelector('tr[data-segid="' + nueva.id + '"] textarea[data-campo="motivo"]');
+      if (fila) fila.focus();
     });
     var desc = cont.querySelector("#segDescargarBtn");
     if (desc) desc.addEventListener("click", segDescargar);
@@ -10988,7 +11476,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
       return;
     }
     var alumno = segDatosAlumno(segNumero);
-    var elegidas = segLineas.filter(function(l){ return l.incluida; });
+    var elegidas = segElegidasOrdenadas();
     if (!elegidas.length) return;
     var paginas = segPaginar(elegidas);
 
@@ -11243,6 +11731,9 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     var esExpediente = tipo === "expediente";
     var esSeguimiento = tipo === "seguimiento";
     var esReposiciones = tipo === "reposiciones";
+    var esPermisos = tipo === "permisos";
+    consPermisosWrap.classList.toggle("hidden", !esPermisos);
+    if (esPermisos) prepararConsultaPermisos();
     consFechasWrap.classList.toggle("hidden", !esEstadoPeriodo);
     consActividadFaseWrap.classList.toggle("hidden", !esActividades);
     consArrestoPendienteWrap.classList.toggle("hidden", !esArrestoPendiente);
@@ -11252,7 +11743,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     consSeguimientoWrap.classList.toggle("hidden", !esSeguimiento);
     // La hoja de seguimiento no usa el botón «Consultar»: se abre sola al
     // elegir al alumno, porque es una pantalla de edición, no un informe.
-    consActions.classList.toggle("hidden", !(esEstadoPeriodo || esActividades || esArrestoPendiente || esTrabajos || esExpediente || esReposiciones));
+    consActions.classList.toggle("hidden", !(esEstadoPeriodo || esActividades || esArrestoPendiente || esTrabajos || esExpediente || esReposiciones || esPermisos));
     if (!esSeguimiento){
       segWrap.classList.add("hidden");
     } else {
@@ -11296,6 +11787,15 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
 
   consBuscarBtn.addEventListener("click", function(){
     var tipo = consTipoSelect.value;
+
+    if (tipo === "permisos"){
+      var dataPerm = computeConsultaPermisos();
+      renderConsultaPermisos(dataPerm);
+      consFormMsg.textContent = "Consulta realizada: " + dataPerm.filas.length + (dataPerm.filas.length === 1 ? " alumno." : " alumnos.");
+      consFormMsg.className = "form-msg ok";
+      consImprimirBtn.disabled = false;
+      return;
+    }
 
     if (tipo === "reposiciones"){
       var dRepo = consRepoDesde.value, hRepo = consRepoHasta.value;
@@ -11436,12 +11936,14 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
       });
       document.body.classList.add("print-filtro-expediente");
     }
+    if (consTipoSelect.value === "permisos" && consPermImprimirHist.checked) document.body.classList.add("perm-print-hist");
     document.body.classList.add("print-consulta");
     window.print();
   });
   window.addEventListener("afterprint", function(){
     document.body.classList.remove("print-consulta");
     document.body.classList.remove("print-filtro-expediente");
+    document.body.classList.remove("perm-print-hist");
     consResultados.querySelectorAll(".consulta-section.print-selected").forEach(function(sec){
       sec.classList.remove("print-selected");
     });

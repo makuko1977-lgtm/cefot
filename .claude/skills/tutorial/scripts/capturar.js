@@ -419,6 +419,19 @@ demo('seccion_seguimiento', false, async ({ p, paso, recursos })=>{
   await verDesde(p, '#segBody', 20);
   await paso('.seg-obs >> nth=1', 'Observaciones', 'Las observaciones salen del expediente. Puedes <b>reescribirlas</b>: lo que pongas aquí es lo que irá a la hoja; el expediente original no se toca.', {sinScroll:true});
   await p.locator('.seg-obs').nth(1).fill('Arresto cumplido sin incidencias (texto de ejemplo, ficticio).'); await p.locator('.seg-obs').nth(1).blur(); await p.waitForTimeout(1000);
+  // v51: fecha y motivo editables, «Restablecer» y líneas a mano
+  await verDesde(p, '#segBody', 20);
+  await paso('.seg-in[data-campo="motivo"] >> nth=1', 'Fecha y motivo', 'La <b>fecha</b> y el <b>motivo</b> también se pueden cambiar para la hoja. Como antes, el expediente original no se toca.', {sinScroll:true});
+  await p.locator('.seg-in[data-campo="motivo"]').nth(1).fill('Falta de seguridad en la galería de tiro (texto de ejemplo, ficticio).'); await p.locator('.seg-in[data-campo="motivo"]').nth(1).blur(); await p.waitForTimeout(1000);
+  await verDesde(p, '#segAnadirBtn', 260);
+  await paso('#segAnadirBtn', 'Añadir línea', '<b>+ Añadir línea</b> crea una línea <b>a mano</b>, sin expediente: por ejemplo, una anotación que deba figurar en la hoja.', {sinScroll:true});
+  await p.click('#segAnadirBtn'); await p.waitForTimeout(700);
+  const man = p.locator('#segBody tr[data-segid]').last();
+  await man.locator('input[type=date]').fill(mas(-1)); await man.locator('input[type=date]').dispatchEvent('change');
+  await man.locator('.seg-in[data-campo="motivo"]').fill('Anotación escrita a mano (ejemplo, ficticio)'); await man.locator('.seg-in[data-campo="motivo"]').blur(); await p.waitForTimeout(1000);
+  await verDesde(p, '#segBody', 20);
+  await paso('#segBody tr:has(.seg-origen.man)', 'Línea a mano', 'Sale marcada <b>A mano</b>, se ordena por fecha con las demás y se guarda con el alumno. <b>Quitar</b> la borra.', {margen:2, sinScroll:true});
+  await paso('.seg-restablecer', 'Restablecer', 'La línea cuyo motivo se ha cambiado lleva ahora <b>Restablecer</b>: vuelve a la fecha, el motivo y el texto del expediente.', {sinScroll:true});
   await verDesde(p, '.seg-papel', 12);
   await paso('.seg-hoja', 'Vista previa', 'Así queda la hoja: protocolo, apellidos y nombre, ciclo, compañía, sección y <b>foto</b>, y una fila por sanción elegida. Si no caben, sigue en otra página.', {margen:2, sinScroll:true});
   await paso('#segDescargarBtn', 'Rellenar documento', '<b>Rellenar documento</b> descarga la hoja en <b>PDF editable</b>: cada casilla se puede corregir en el propio PDF. <b>Imprimir</b> la saca directamente en apaisado.');
@@ -767,6 +780,45 @@ demo('seccion_cargar_hoja', false, async ({ p, paso })=>{
   await paso(null, 'Resumen', 'Al terminar, un resumen de lo hecho: ' + res.slice(0, 3).map(x=>'<b>' + x.replace(/\.$/,'') + '</b>').join('; ') + '.');
   await paso('#statRow', 'Nada se pierde', 'Los que vienen en la hoja se actualizan y <b>conservan</b> su foto, archivos, cuestionario y reposición; los que no vienen <b>se mantienen</b> (si alguno ya no está, dale de <b>Baja</b>); las bajas siguen en Bajas.', {margen:4});
   await paso(null, 'Fin', '¡Hecho! Rebajes, sanciones, refuerzos y actividades no se tocan.');
+});
+
+// ===========================================================================
+//  v51 · Ficha anterior/siguiente y consulta «Permisos de conducir»
+// ===========================================================================
+demo('seccion_ficha_navegar', false, async ({ p, paso })=>{
+  await entrar(p, 'JEFE33'); await sinAvisos(p);
+  await paso('#pelotonFilter', 'Filtra si quieres', 'La ficha recorre los alumnos <b>que se ven en el Roster</b>, en el mismo orden. En el ejemplo, el pelotón 2.');
+  await p.selectOption('#pelotonFilter', '2'); await p.waitForTimeout(500);
+  await paso('#tableBody [data-ficha]', 'Abre una ficha', 'Pulsa <b>Ficha</b> en el primer alumno.');
+  await p.locator('#tableBody [data-ficha]').first().click(); await p.waitForTimeout(1000);
+  await paso('#fichaNav', 'Anterior / Siguiente', 'Arriba, <b>Anterior</b> y <b>Siguiente</b> pasan de un alumno a otro sin cerrar la ficha. En medio, la posición (por ejemplo, «1 de 6»).', {margen:4});
+  await p.click('#fichaNextBtn'); await p.waitForTimeout(900);
+  await paso('#fichaNavPos', 'Siguiente alumno', 'Ya está la ficha del siguiente. Con el teclado: flechas <b>←</b> y <b>→</b>.', {margen:6});
+  await paso(null, 'Fin', '¡Hecho! Si has cambiado la foto o algún dato, pulsa <b>Guardar cambios</b> antes de pasar al siguiente.');
+});
+
+demo('seccion_permisos', false, async ({ p, paso })=>{
+  await entrar(p, 'JEFE33'); await sinAvisos(p);
+  // Preparación (no se graba): respuestas ficticias del cuestionario con el permiso de conducir.
+  await api(p, 'PATCH', '/api/roster/cuestionarios', { respuestas: {
+    '33006': { datos: { 'Permisos de conducir': 'B' }, fecha: mas(-3) },
+    '33007': { datos: { 'Permisos de conducir': 'B y C+E' }, fecha: mas(-3) },
+    '33008': { datos: { 'Permisos de conducir': 'A2, B' }, fecha: mas(-3) },
+    '33009': { datos: { 'Permisos de conducir': 'No' }, fecha: mas(-3) } } });
+  await p.reload(); await p.waitForTimeout(2500); await sinAvisos(p);
+  await paso('#tabBtnConsultas', 'Pestaña «Consultas»', 'Abre <b>Consultas</b>.', {margen:6});
+  await p.click('#tabBtnConsultas'); await p.waitForTimeout(700);
+  await paso('#consTipoSelect', 'Permisos de conducir', 'Elige <b>Permisos de conducir: personal con permiso y su historial</b>.');
+  await p.selectOption('#consTipoSelect', 'permisos'); await p.waitForTimeout(700);
+  await paso('#consPermFuente', 'De dónde sale', 'El permiso sale de la <b>ficha</b> de cada alumno: la pregunta del <b>cuestionario de inicio de curso</b> (QR) sobre el permiso de conducir. Solo sale quien tiene alguno.', {margen:4});
+  await paso('#consPermisosWrap .field-grid', 'Filtros', 'Filtra por <b>pelotón</b>, <b>unidad de destino</b> e <b>historial</b>, y marca uno o varios <b>permisos</b> (sin marcar: cualquiera).', {margen:4});
+  await paso('#consBuscarBtn', 'Consultar', 'Pulsa <b>Consultar</b>.');
+  await p.click('#consBuscarBtn'); await p.waitForTimeout(1200);
+  await verDesde(p, '#consResultadosWrap');
+  await paso('#consResultados', 'Resultado', 'Cada alumno con sus <b>permisos</b>, cuántas sanciones, arrestos, refuerzos y rebajes tiene y si tiene alerta. <b>Ver historial</b> despliega el detalle.', {margen:2});
+  await arriba(p);
+  await paso('#consImprimirBtn', 'Imprimir', '<b>Imprimir</b> saca el listado; marca <b>Imprimir con el historial desplegado</b> si lo quieres con el detalle.');
+  await paso(null, 'Fin', '¡Hecho! En las consultas, los alumnos salen ordenados por <b>número de protocolo</b>.');
 });
 
 (async()=>{
