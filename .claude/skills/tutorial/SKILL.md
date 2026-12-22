@@ -130,7 +130,7 @@ Pistas del DOM ya conocidas:
 
 ## Estado y pendientes
 
-Hechas las 31 demostraciones, en este orden de grabación:
+Hechas las 32 demostraciones, en este orden de grabación:
 `peloton_parte`, `peloton_multiple`, `peloton_ficha`, `seccion_revisar`,
 `seccion_sancion` (arresto al 33018, su 3.er arresto), `seccion_fijar_fecha`
 (el arresto pendiente del 33007 ratificado en `seccion_revisar`),
@@ -150,7 +150,8 @@ la semana actual con el formato que lee la aplicación: HORARIO, «L-16», «I S
 `seccion_perdida` (antes da al 33006 un rebaje total de lunes a miércoles con sus
 categorías, como lo guarda el formulario: un total sin categorías no resta horas) y
 `seccion_cargar_hoja` (el listado actual sin el 33024 y con un teléfono cambiado),
-`seccion_ficha_navegar` y `seccion_permisos` (v51: antes guarda respuestas ficticias
+`seccion_ficha_navegar`, `seccion_anexo` (v53: gráficos del cuestionario; antes guarda
+respuestas ficticias para 33010–33015) y `seccion_permisos` (v51: antes guarda respuestas ficticias
 del cuestionario con «Permisos de conducir» para 33006–33009). `seccion_seguimiento`
 enseña también (v51) fecha y motivo editables, «+ Añadir línea» y «Restablecer».
 

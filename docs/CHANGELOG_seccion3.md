@@ -1481,6 +1481,53 @@ v48 más lo añadido aquí. De las 76 diferencias:
 
 ---
 
+## 2026-12-22 — v53 (ANEXO corregido): HTML local, servidor y manuales
+
+**Petición:** actualizar el servidor con `seccion3_53_anexo_corregido.html`.
+Como siempre, también el HTML local, el manual y este registro.
+
+**Comparación:** se ha comparado v51 → v53 directamente, porque la v51
+recibida seguía disponible. Son 11 cambios y todos se aplican. Lo que la v53
+quita son solo las 4 líneas que ella misma sustituye.
+
+**Novedades de la v53** (también incluye la v52):
+- **Consulta «ANEXO I»:**
+  - Gráficos como los de Google Forms, uno por pregunta, a partir de las
+    respuestas del cuestionario guardadas en la ficha de cada alumno. Las bajas
+    no cuentan.
+  - Filtros por pelotón y destino, elección de preguntas y de tipo (circular o
+    barras), e impresión.
+  - Los datos personales no se representan.
+- **Tildes del cuestionario:**
+  - Los .csv de Google Forms se leen como UTF-8 («DIRECCIÓN», no
+    «DIRECCIÃ“N»).
+  - Las respuestas guardadas antes con tildes rotas se arreglan solas al
+    cargar.
+
+**Servidor:**
+- `public/admin.html` lleva las mismas novedades.
+- **Arreglo de tildes.** En el servidor el reparto «guardar en el navegador»
+  no existe. Por eso lo hace `routes/roster.js` al leer el roster: repara una
+  vez las respuestas con tildes rotas y lo guarda. Usa la misma regla que la
+  v53: solo toca textos con ese patrón.
+- Prueba nueva en `tests/v48-servidor.test.js` (39 en total).
+
+**Manuales:**
+- **Interactivo:** demostración nueva «Consulta ANEXO I» (32 en total).
+- **PDF (22/12/2026, 26 páginas):**
+  - Apartado 3: tildes del .csv.
+  - Apartado 8: consulta «ANEXO I» con su figura.
+
+**Comprobado:**
+- **Servidor y HTML local:** se carga un .csv en UTF-8 con «DIRECCIÓN»,
+  «Grupo sanguíneo» y «Sí»; la ficha muestra las tildes bien y ANEXO I dibuja
+  3 gráficos con 5 respuestas.
+- **HTML local:** una respuesta guardada con tildes rotas queda reparada al
+  recargar.
+- Sin errores en el navegador.
+
+---
+
 ## Cómo usar este documento
 
 Cada vez que se pida un cambio nuevo sobre `seccion3.html`, se añade aquí

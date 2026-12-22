@@ -821,6 +821,31 @@ demo('seccion_permisos', false, async ({ p, paso })=>{
   await paso(null, 'Fin', '¡Hecho! En las consultas, los alumnos salen ordenados por <b>número de protocolo</b>.');
 });
 
+// ===========================================================================
+//  v53 · Consulta «ANEXO I» (gráficos del cuestionario de inicio de curso)
+// ===========================================================================
+demo('seccion_anexo', false, async ({ p, paso })=>{
+  await entrar(p, 'JEFE33'); await sinAvisos(p);
+  // Preparación (no se graba): respuestas ficticias del cuestionario.
+  const R = { '33010':['A+','Sí','B'], '33011':['0+','Sí','B y C+E'], '33012':['A+','No','No'], '33013':['B-','Sí','A2, B'], '33014':['A+','No','No'], '33015':['0+','Sí','B'] };
+  const respuestas = {};
+  Object.keys(R).forEach(n=>{ respuestas[n] = { datos: { 'Grupo sanguíneo': R[n][0], '¿Tienes carné de conducir?': R[n][1], 'Permisos de conducir': R[n][2] }, fecha: mas(-5) }; });
+  await api(p, 'PATCH', '/api/roster/cuestionarios', { respuestas });
+  await p.reload(); await p.waitForTimeout(2500); await sinAvisos(p);
+  await paso('#tabBtnConsultas', 'Pestaña «Consultas»', 'Abre <b>Consultas</b>.', {margen:6});
+  await p.click('#tabBtnConsultas'); await p.waitForTimeout(700);
+  await paso('#consTipoSelect', 'ANEXO I', 'Elige <b>ANEXO I: gráficos del cuestionario de inicio de curso</b>.');
+  await p.selectOption('#consTipoSelect', 'anexo'); await p.waitForTimeout(800);
+  await paso('#consAnexoWrap', 'Qué gráficos', 'Salen de las respuestas del <b>cuestionario de inicio de curso</b> guardadas en la ficha de cada alumno (las bajas no cuentan). Filtra por pelotón o destino y marca las <b>preguntas</b> que quieres en gráfico; en cada una eliges <b>circular</b> o <b>barras</b>. Los datos personales (dirección, marca temporal…) salen apagados: no se representan.', {margen:4});
+  await paso('#consBuscarBtn', 'Consultar', 'Pulsa <b>Consultar</b>.');
+  await p.click('#consBuscarBtn'); await p.waitForTimeout(1500);
+  await verDesde(p, '#consResultadosWrap');
+  await paso('#consResultados', 'Gráficos', 'Un gráfico por pregunta, como los de Google Forms: cuántos alumnos han dado cada respuesta y su porcentaje.', {margen:2});
+  await arriba(p);
+  await paso('#consImprimirBtn', 'Imprimir', '<b>Imprimir</b> saca los gráficos en papel o PDF para el ANEXO I.');
+  await paso(null, 'Fin', '¡Hecho! Si las respuestas se cargaron desde un <b>.csv</b>, las tildes ya salen bien; las que se guardaron antes con tildes rotas se arreglan solas.');
+});
+
 (async()=>{
   const b = await chromium.launch({args:['--lang=es-ES'], env:Object.assign({}, process.env, {LANG:'es_ES.UTF-8', LANGUAGE:'es_ES:es', LC_ALL:'es_ES.UTF-8'})});
   const previo = `${OUT}/demos.json`;

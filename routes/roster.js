@@ -56,6 +56,28 @@ function contarNumerosFueraDeSeccion(rows, compania, seccion){
   return { total: total, fuera: fuera };
 }
 
+// v53 · Respuestas del cuestionario guardadas con las tildes rotas («DIRECCIÃ\u0093N»:
+// un .csv en UTF-8 leído como Latin-1). Mismo arreglo que el HTML local: solo
+// toca textos con ese patrón, que no se da en castellano bien escrito.
+function arreglarMojibake(v){
+  if (typeof v !== "string" || !/[\u00C2\u00C3][\u0080-\u00BF]/.test(v)) return v;
+  try { return decodeURIComponent(escape(v)); } catch (e){ return v; }
+}
+function repararCuestionarios(tenant){
+  let reparado = false;
+  (tenant.roster || []).concat(tenant.bajas || []).forEach(function (r){
+    if (!r || !r._cuestionario || typeof r._cuestionario !== "object") return;
+    const out = {}; let cambio = false;
+    Object.keys(r._cuestionario).forEach(function (h){
+      const h2 = arreglarMojibake(h), v2 = arreglarMojibake(r._cuestionario[h]);
+      if (h2 !== h || v2 !== r._cuestionario[h]) cambio = true;
+      out[h2] = v2;
+    });
+    if (cambio){ r._cuestionario = out; reparado = true; }
+  });
+  return reparado;
+}
+
 function rosterParaCliente(req, rows){
   return (rows || []).map(function (r){
     const row = Object.assign({}, r);
@@ -66,6 +88,7 @@ function rosterParaCliente(req, rows){
 
 router.get("/", auth.requireAuth, auth.requireRole("admin"), function (req, res){
   db.ensureRosterShape(req.db);
+  if (repararCuestionarios(req.db)) db.save();
   res.json({
     roster: rosterParaCliente(req, req.db.roster),
     bajas: rosterParaCliente(req, req.db.bajas),
@@ -402,3 +425,4 @@ router.delete("/:numero/adjuntos/:id", auth.requireAuth, auth.requirePermiso("ad
 });
 
 module.exports = router;
+module.exports.arreglarMojibake = arreglarMojibake;

@@ -101,6 +101,13 @@ test("cuestionario: guarda, nunca sustituye y solo añade preguntas nuevas", asy
   assert.ok((await roster()).roster.find(function (x){ return x.numero === "33001"; })._cuestionario);
 });
 
+test("v53: las respuestas guardadas con las tildes rotas se reparan al leer el roster", async function (){
+  const roto = { "DIRECCI\u00c3\u0093N": "Calle Ficticia", "Grupo sangu\u00c3\u00adneo": "A+" };
+  assert.strictEqual((await jefe.pedir("PATCH", "/api/roster/cuestionarios", { respuestas: { "33002": { datos: roto, fecha: "2026-12-01" } } })).status, 200);
+  const a = (await roster()).roster.find(function (x){ return x.numero === "33002"; });
+  assert.deepStrictEqual(a._cuestionario, { "DIRECCIÓN": "Calle Ficticia", "Grupo sanguíneo": "A+" });
+});
+
 test("programas semanales: se guardan en el servidor, se validan y salen en la copia", async function (){
   const p = { id: "p1", ini: "2026-11-16", fin: "2026-11-20", archivo: "s47.xlsx", celdas: [], cambios: {} };
   assert.strictEqual((await jefe.pedir("PUT", "/api/programas", { programas: [p] })).status, 200);

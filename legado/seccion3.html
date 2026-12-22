@@ -1693,6 +1693,43 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* La app pone white-space:nowrap a todas las celdas: en los informes de
      Consultas el texto largo (Detalle, motivo…) se salía por la derecha. */
   .consulta-table{width:100%;}
+  /* ---- Consulta «ANEXO I» (gráficos del cuestionario, v52) ---- */
+  .anx-link{font-weight:400;text-transform:none;letter-spacing:0;color:var(--accent-bright);}
+  .anx-preg{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:6px 12px;margin-top:4px;}
+  .anx-preg label{display:flex;align-items:center;gap:8px;border:1px solid var(--border-light);border-radius:9px;padding:6px 10px;background:var(--panel);cursor:pointer;font-size:13px;min-width:0;}
+  .anx-preg label > span{flex:1;min-width:0;overflow-wrap:anywhere;}
+  .anx-preg label.off{opacity:.55;cursor:default;}
+  .anx-preg small{color:var(--text-dim);font-size:11.5px;white-space:nowrap;}
+  .anx-preg select{font-size:12px;border:1px solid var(--border-light);border-radius:6px;padding:2px 4px;background:var(--panel-2);color:var(--text);}
+  /* Las casillas van dentro de un .field: se anulan sus estilos de etiqueta
+     (mayúsculas) y de desplegable (ancho completo), que ponían el texto de
+     la pregunta en vertical, letra a letra. */
+  .field .anx-preg label{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;color:var(--text);margin:0;}
+  .field .anx-preg label.off{color:var(--text-dim);}
+  .field .anx-preg label > span{text-transform:none;}
+  .field .anx-preg select{width:auto;flex:none;min-height:0;padding:3px 6px;font-size:12px;border-radius:6px;}
+  .field .anx-preg small{text-transform:none;letter-spacing:0;}
+  .anx-graf{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px;}
+  @media (max-width:560px){ .anx-graf{grid-template-columns:1fr;} }
+  .anx-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;min-width:0;break-inside:avoid;page-break-inside:avoid;}
+  .anx-card h4{margin:0;font-size:15px;font-weight:650;overflow-wrap:anywhere;}
+  .anx-card .anx-n{color:var(--text-dim);font-size:12px;margin-bottom:8px;}
+  .anx-card .anx-tipo{float:right;font-size:11.5px;color:var(--text-dim);margin-left:8px;}
+  .anx-cuerpo{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+  .anx-cuerpo svg{max-width:100%;height:auto;}
+  .anx-ley{font-size:12.5px;display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .anx-ley span{display:flex;align-items:center;gap:7px;cursor:pointer;}
+  .anx-ley i{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none;}
+  .anx-ley em{color:var(--text-dim);font-style:normal;margin-left:2px;}
+  .anx-click{cursor:pointer;}
+  .anx-click:hover{opacity:.85;}
+  .anx-lista{margin-top:10px;background:var(--panel-2);border-radius:9px;padding:8px 11px;font-size:12.5px;}
+  .anx-lista b{display:block;margin-bottom:3px;}
+  @media print{
+    body.print-consulta .anx-card{border:1px solid #999 !important;}
+    body.print-consulta .anx-graf{grid-template-columns:1fr 1fr !important;}
+    body.print-consulta .anx-card *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
   /* ---- Consulta «Permisos de conducir» (v51) ---- */
   .perm-fuente{font-size:12.5px;border-radius:8px;padding:7px 10px;margin:4px 0 12px;background:var(--accent-soft);color:var(--accent-bright);}
   .perm-fuente.mal{background:var(--warn-soft);color:var(--warn);}
@@ -2600,6 +2637,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
               <option value="seguimiento">Hoja de seguimiento del alumno</option>
               <option value="reposiciones">Reposiciones: alumnos añadidos y su fecha de reposición</option>
               <option value="permisos">Permisos de conducir: personal con permiso y su historial</option>
+              <option value="anexo">ANEXO I: gráficos del cuestionario de inicio de curso</option>
             </select>
           </div>
         </div>
@@ -2684,6 +2722,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             <input type="checkbox" id="consTrabajosSoloVencidosCheck">
             <span>Mostrar solo los vencidos (fecha límite cumplida y todavía sin marcar como hechos)</span>
           </label>
+        </div>
+
+        <div class="hidden" id="consAnexoWrap" style="margin-top:4px;">
+          <div class="perm-fuente" id="consAnexoFuente"></div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="consAnexoPeloton">Pelotón</label>
+              <select id="consAnexoPeloton"><option value="">Todos</option></select>
+            </div>
+            <div class="field">
+              <label for="consAnexoDestino">Unidad de destino</label>
+              <select id="consAnexoDestino"><option value="">Todas</option></select>
+            </div>
+          </div>
+          <div class="field" style="margin-top:4px;">
+            <label>Preguntas para hacer gráficos ·
+              <a href="#" id="consAnexoTodas" class="anx-link">todas</a> ·
+              <a href="#" id="consAnexoNinguna" class="anx-link">ninguna</a></label>
+            <div class="anx-preg" id="consAnexoPreguntas"></div>
+          </div>
         </div>
 
         <div class="hidden" id="consPermisosWrap" style="margin-top:4px;">
@@ -4284,6 +4342,14 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
       state.columns = resolveColumns(state.headers);
       state.keys = resolveRosterKeys(state.headers);
       state.meta = data.meta || null;
+      // Respuestas del cuestionario guardadas antes de la v52 con las tildes rotas.
+      var reparado = false;
+      state.rows.concat(state.bajas).forEach(function(r){
+        if (!r || !r._cuestionario) return;
+        var a = arreglarCuestionario(r._cuestionario);
+        if (a.cambio){ r._cuestionario = a.datos; reparado = true; }
+      });
+      if (reparado) persist();
       return true;
     } catch(err){
       return false;
@@ -7393,8 +7459,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     var reader = new FileReader();
     reader.onload = function(e){
       try {
-        var data = new Uint8Array(e.target.result);
-        var wb = XLSX.read(data, { type: "array" });
+        var wb = leerHojaConAcentos(e.target.result, file.name);
         procesarRespuestasCuestionario(wb, file.name);
       } catch(err){
         console.error(err);
@@ -7403,6 +7468,34 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     };
     reader.readAsArrayBuffer(file);
   });
+
+  // Los .csv de Google Forms vienen en UTF-8; leídos como Latin-1 las tildes
+  // salían rotas («DIRECCIÃ\u0093N»). Se decodifican como UTF-8 (o Windows-1252
+  // si no lo son) antes de pasárselos al lector de hojas.
+  function leerHojaConAcentos(buffer, nombre){
+    if (/\.csv$/i.test(nombre || "") && typeof TextDecoder !== "undefined"){
+      var txt = new TextDecoder("utf-8").decode(new Uint8Array(buffer));
+      if (txt.indexOf("\uFFFD") !== -1){ try { txt = new TextDecoder("windows-1252").decode(new Uint8Array(buffer)); } catch(err){} }
+      // raw: que «0-» o «1/2» se queden como texto y no se conviertan en fechas.
+      return XLSX.read(txt.replace(/^\uFEFF/, ""), { type: "string", raw: true });
+    }
+    return XLSX.read(new Uint8Array(buffer), { type: "array" });
+  }
+  // «DIRECCIÃ\u0093N» -> «DIRECCIÓN» (UTF-8 leído como Latin-1). Solo toca textos
+  // con ese patrón, que no se da en castellano bien escrito.
+  function arreglarMojibake(v){
+    if (typeof v !== "string" || !/[\u00C2\u00C3][\u0080-\u00BF]/.test(v)) return v;
+    try { return decodeURIComponent(escape(v)); } catch(err){ return v; }
+  }
+  function arreglarCuestionario(obj){
+    var out = {}, cambio = false;
+    Object.keys(obj || {}).forEach(function(h){
+      var h2 = arreglarMojibake(h), v2 = arreglarMojibake(obj[h]);
+      if (h2 !== h || v2 !== obj[h]) cambio = true;
+      out[h2] = v2;
+    });
+    return { datos: out, cambio: cambio };
+  }
 
   function cuestMostrarError(texto){
     cuestResultado.innerHTML = '<div class="cuest-res mal"><b class="t">No se ha cargado nada</b>' + escapeHtml(texto) + '</div>';
@@ -7440,7 +7533,8 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     if (!raw.length){ cuestMostrarError("La hoja de respuestas está vacía."); return; }
     if (!state.keys.numero || !state.rows.length){ cuestMostrarError("Primero hay que cargar el listado de alumnos."); return; }
 
-    var headers = raw[0].map(function(h){ return String(h == null ? "" : h).trim(); });
+    var headers = raw[0].map(function(h){ return arreglarMojibake(String(h == null ? "" : h).trim()); });
+    raw = raw.map(function(fila, i){ return i === 0 ? fila : (fila || []).map(arreglarMojibake); });
     // ¿Se ha elegido por error el propio listado de alumnos? Se reconoce
     // porque sus cabeceras son las del listado cargado.
     var cabListado = {};
@@ -11951,6 +12045,246 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     });
   }
 
+  // ================= CONSULTA «ANEXO I» (gráficos del cuestionario, v52) =================
+  // Gráficos como los de Google Forms a partir de las respuestas del
+  // cuestionario de inicio de curso que hay en la ficha de cada alumno
+  // (row._cuestionario). Solo cuenta el personal en la sección (las bajas no).
+  // La aplicación solo ve las respuestas: una opción que nadie ha marcado no sale.
+  var ANX_COLORES = ["#3366cc", "#dc3912", "#ff9900", "#109618", "#990099", "#0099c6", "#dd4477", "#66aa00", "#b82e2e", "#316395"];
+  var ANX_MAX_SECTORES = 9;          // más opciones que estas: el resto va a «Otras»
+  var ANX_SEL_KEY = "seccion3_anexo_graficos_v1";
+  var ANX_PERSONALES = /MARCA TEMPORAL|TIMESTAMP|NOMBRE|APELLIDO|CORREO|E-?MAIL|TELEF|MOVIL|DNI|NIE\b|DIRECCI|DOMICILIO|CALLE|CODIGO POSTAL|FECHA DE NAC|NACIMIENTO|CUENTA|IBAN|FIRMA|OBSERVACION/;
+  var consAnexoWrap = document.getElementById("consAnexoWrap");
+  var consAnexoFuente = document.getElementById("consAnexoFuente");
+  var consAnexoPeloton = document.getElementById("consAnexoPeloton");
+  var consAnexoDestino = document.getElementById("consAnexoDestino");
+  var consAnexoPreguntas = document.getElementById("consAnexoPreguntas");
+  var anxEstado = { sel: null, tipo: {} };   // preguntas elegidas y tipo de gráfico elegido a mano
+  var anxPreguntas = [];
+  var anxUltimo = null;                      // datos del último informe, para los clics
+
+  (function(){
+    try { var v = JSON.parse(localStorage.getItem(ANX_SEL_KEY) || "null"); if (v && typeof v === "object") anxEstado = { sel: v.sel || null, tipo: v.tipo || {} }; }
+    catch(err){}
+  })();
+  function anxGuardarSel(){ try { localStorage.setItem(ANX_SEL_KEY, JSON.stringify(anxEstado)); } catch(err){} }
+
+  function anxAlumnos(){
+    var k = state.keys, pel = consAnexoPeloton.value, des = consAnexoDestino.value;
+    return (state.rows || []).filter(function(row){
+      if (pel && getVal(row, k.peloton) !== pel) return false;
+      if (des && (k.unidad ? getVal(row, k.unidad).trim() : "") !== des) return false;
+      return true;
+    });
+  }
+  // Las respuestas de casillas de Google Forms llegan juntas: «A1, B».
+  function anxPartes(v){ return String(v).split(/\s*,\s+|\s*;\s*/).map(function(x){ return x.trim(); }).filter(Boolean); }
+  // Misma respuesta escrita de distinta forma («a+», «A +», «A+») = misma opción.
+  function anxClave(x){
+    var c = stripAccents(x).replace(/\s+/g, " ").replace(/\s*([+\-])\s*/g, "$1").replace(/[.\s]+$/, "");
+    return c.replace(/^O([+\-])$/, "0$1");   // grupo sanguíneo: «O+» y «0+» son lo mismo
+  }
+
+  // Analiza las preguntas: cuáles se pueden dibujar y si cada alumno marca una o varias.
+  function anxAnalizar(rows){
+    var orden = [], vistas = {};
+    rows.forEach(function(r){ Object.keys(r._cuestionario || {}).forEach(function(h){ if (!vistas[h]){ vistas[h] = true; orden.push(h); } }); });
+    return orden.map(function(h){
+      var vals = [];
+      rows.forEach(function(r){ var v = (r._cuestionario || {})[h]; if (v != null && String(v).trim() !== "") vals.push(String(v).trim()); });
+      var distintos = {}; vals.forEach(function(v){ distintos[anxClave(v)] = true; });
+      var nDist = Object.keys(distintos).length;
+      var conComa = vals.filter(function(v){ return anxPartes(v).length > 1; });
+      var cuenta = {}; vals.forEach(function(v){ anxPartes(v).forEach(function(x){ var c = anxClave(x); cuenta[c] = (cuenta[c] || 0) + 1; }); });
+      // Varias respuestas si al trocear las que llevan coma salen opciones que se repiten.
+      var multi = conComa.length > 0 && conComa.every(function(v){ return anxPartes(v).every(function(x){ return cuenta[anxClave(x)] >= 2; }); });
+      var nOpc = multi ? Object.keys(cuenta).length : nDist;
+      var personal = ANX_PERSONALES.test(stripAccents(h));
+      var libre = vals.length >= 6 && nOpc > Math.max(15, vals.length * 0.6);
+      return { q: h, n: vals.length, multi: multi, nOpc: nOpc, dibujable: !personal && !libre && vals.length > 0,
+               motivo: personal ? "dato personal" : (libre ? "texto libre · " + nDist + " distintos" : (vals.length ? "" : "sin respuestas")) };
+    });
+  }
+
+  function anxTipoDe(p){ return anxEstado.tipo[p.q] || (p.multi || p.nOpc > 8 ? "bar" : "pie"); }
+  function anxElegida(p){ return anxEstado.sel ? anxEstado.sel.indexOf(p.q) !== -1 : true; }
+
+  function prepararConsultaAnexo(){
+    var k = state.keys, rows = state.rows || [];
+    var con = rows.filter(function(r){ return r._cuestionario && Object.keys(r._cuestionario).length; });
+    if (!rows.length){
+      consAnexoFuente.className = "perm-fuente mal"; consAnexoFuente.textContent = "Primero hay que cargar el listado de alumnos.";
+    } else if (!con.length){
+      consAnexoFuente.className = "perm-fuente mal";
+      consAnexoFuente.textContent = "Todavía no hay respuestas del cuestionario. Cárgalas desde Roster → «Cuestionario inicio de curso…».";
+    } else {
+      consAnexoFuente.className = "perm-fuente";
+      consAnexoFuente.textContent = "✔ " + con.length + (con.length === 1 ? " respuesta" : " respuestas") + " del cuestionario de inicio de curso (de " + rows.length + " alumnos de la sección). Se cuentan solo los alumnos que están en la sección; las bajas no.";
+    }
+    function opciones(sel, valores, todos){
+      var actual = sel.value;
+      sel.innerHTML = '<option value="">' + todos + '</option>' + valores.map(function(v){ return '<option value="' + escapeHtml(v.v) + '">' + escapeHtml(v.t) + '</option>'; }).join("");
+      if (valores.some(function(v){ return v.v === actual; })) sel.value = actual;
+    }
+    var pel = {}, des = {};
+    rows.forEach(function(r){
+      var pv = getVal(r, k.peloton); if (pv) pel[pv] = (pel[pv] || 0) + 1;
+      var d = k.unidad ? getVal(r, k.unidad).trim() : ""; if (d) des[d] = (des[d] || 0) + 1;
+    });
+    var orden = function(a, b){ return a.localeCompare(b, "es", { numeric: true }); };
+    opciones(consAnexoPeloton, Object.keys(pel).sort(orden).map(function(p){ return { v: p, t: "Pelotón " + p + " (" + pel[p] + ")" }; }), "Todos");
+    opciones(consAnexoDestino, Object.keys(des).sort(orden).map(function(d){ return { v: d, t: d + " (" + des[d] + ")" }; }), "Todas");
+    anxPreguntas = anxAnalizar(con);
+    anxPintarPreguntas();
+  }
+
+  function anxPintarPreguntas(){
+    if (!anxPreguntas.length){ consAnexoPreguntas.innerHTML = '<span class="hint" style="margin:0;">No hay preguntas.</span>'; return; }
+    consAnexoPreguntas.innerHTML = anxPreguntas.map(function(p, i){
+      if (!p.dibujable) return '<label class="off" title="No se dibuja: ' + escapeHtml(p.motivo) + '"><input type="checkbox" disabled><span>' + escapeHtml(p.q) + '</span><small>' + escapeHtml(p.motivo) + '</small></label>';
+      var t = anxTipoDe(p);
+      return '<label><input type="checkbox" data-anxsel="' + i + '"' + (anxElegida(p) ? " checked" : "") + '><span>' + escapeHtml(p.q) + '</span>' +
+        '<select data-anxtipo="' + i + '" title="Tipo de gráfico"><option value="pie"' + (t === "pie" ? " selected" : "") + '>Circular</option><option value="bar"' + (t === "bar" ? " selected" : "") + '>Barras</option></select></label>';
+    }).join("");
+    consAnexoPreguntas.querySelectorAll("[data-anxsel]").forEach(function(cb){
+      cb.addEventListener("change", function(){
+        var actual = anxPreguntas.filter(function(p){ return p.dibujable && anxElegida(p); }).map(function(p){ return p.q; });
+        var q = anxPreguntas[+cb.getAttribute("data-anxsel")].q;
+        anxEstado.sel = cb.checked ? actual.concat(actual.indexOf(q) === -1 ? [q] : []) : actual.filter(function(x){ return x !== q; });
+        anxGuardarSel(); anxRefrescarSiVisible();
+      });
+    });
+    consAnexoPreguntas.querySelectorAll("[data-anxtipo]").forEach(function(sel){
+      sel.addEventListener("click", function(e){ e.stopPropagation(); });
+      sel.addEventListener("change", function(){
+        anxEstado.tipo[anxPreguntas[+sel.getAttribute("data-anxtipo")].q] = sel.value;
+        anxGuardarSel(); anxRefrescarSiVisible();
+      });
+    });
+  }
+  function anxRefrescarSiVisible(){
+    if (consTipoSelect.value === "anexo" && anxUltimo && !consResultadosWrap.classList.contains("hidden")) consBuscarBtn.click();
+  }
+  document.getElementById("consAnexoTodas").addEventListener("click", function(e){
+    e.preventDefault(); anxEstado.sel = null; anxGuardarSel(); anxPintarPreguntas(); anxRefrescarSiVisible();
+  });
+  document.getElementById("consAnexoNinguna").addEventListener("click", function(e){
+    e.preventDefault(); anxEstado.sel = []; anxGuardarSel(); anxPintarPreguntas(); anxRefrescarSiVisible();
+  });
+  consAnexoPeloton.addEventListener("change", anxRefrescarSiVisible);
+  consAnexoDestino.addEventListener("change", anxRefrescarSiVisible);
+
+  function computeConsultaAnexo(){
+    var rows = anxAlumnos().filter(function(r){ return r._cuestionario && Object.keys(r._cuestionario).length; });
+    var info = anxAnalizar(rows), porQ = {};
+    info.forEach(function(p){ porQ[p.q] = p; });
+    var graficos = anxPreguntas.filter(function(p){ return p.dibujable && anxElegida(p); }).map(function(p0){
+      var p = porQ[p0.q] || { q: p0.q, n: 0, multi: p0.multi };
+      var opciones = {}, formas = {};
+      rows.forEach(function(r){
+        var v = (r._cuestionario || {})[p0.q];
+        if (v == null || String(v).trim() === "") return;
+        var vistas = {};
+        (p0.multi ? anxPartes(v) : [String(v).trim()]).forEach(function(x){
+          var c = anxClave(x);
+          if (vistas[c]) return;           // «B, b» en la misma respuesta cuenta una vez
+          vistas[c] = true;
+          (opciones[c] = opciones[c] || []).push(r);
+          formas[c] = formas[c] || {};
+          formas[c][x] = (formas[c][x] || 0) + 1;
+        });
+      });
+      // Etiqueta: la forma más escrita de esa opción.
+      function etiquetaDe(c){
+        var f = Object.keys(formas[c]).sort(function(a, b){ return formas[c][b] - formas[c][a]; })[0];
+        return Object.keys(formas[c]).length > 1 ? f.replace(/\s*([+\-])\s*/g, "$1").replace(/\s+/g, " ").trim().replace(/^O([+\-])$/, "0$1") : f;
+      }
+      var lista = Object.keys(opciones).map(function(c){ var x = etiquetaDe(c); return { etiqueta: x, alumnos: ordenarPorNumero(opciones[c].map(function(r){ var k = state.keys; return { numero: getVal(r, k.numero), ape1: getVal(r, k.ape1), ape2: getVal(r, k.ape2), nombre: getVal(r, k.nombre) }; })) }; })
+        .sort(function(a, b){ return b.alumnos.length - a.alumnos.length || a.etiqueta.localeCompare(b.etiqueta, "es", { numeric: true }); });
+      var tipo = anxTipoDe(p0);
+      if (tipo === "pie" && lista.length > ANX_MAX_SECTORES){
+        var resto = lista.slice(ANX_MAX_SECTORES - 1), alumnos = [], vistos = {};
+        resto.forEach(function(o){ o.alumnos.forEach(function(a){ if (!vistos[a.numero]){ vistos[a.numero] = true; alumnos.push(a); } }); });
+        alumnos = ordenarPorNumero(alumnos);
+        lista = lista.slice(0, ANX_MAX_SECTORES - 1).concat([{ etiqueta: "Otras (" + resto.length + ")", alumnos: alumnos, cuenta: resto.reduce(function(s, o){ return s + o.alumnos.length; }, 0) }]);
+      }
+      lista.forEach(function(o){ if (o.cuenta == null) o.cuenta = o.alumnos.length; });
+      return { q: p0.q, n: p.n, multi: p0.multi, tipo: tipo, opciones: lista };
+    });
+    return { graficos: graficos, respuestas: rows.length, peloton: consAnexoPeloton.value, destino: consAnexoDestino.value };
+  }
+
+  function anxPct(x){ return (Math.round(x * 10) / 10).toFixed(1).replace(".", ","); }
+  function anxSvgPie(g, gi){
+    var tot = g.opciones.reduce(function(s, o){ return s + o.cuenta; }, 0) || 1, a0 = -Math.PI / 2, r = 100;
+    var s = '<svg width="220" height="220" viewBox="-110 -110 220 220" role="img" aria-label="' + escapeHtml(g.q) + '">';
+    g.opciones.forEach(function(o, i){
+      if (!o.cuenta) return;
+      var a1 = a0 + 2 * Math.PI * o.cuenta / tot, col = ANX_COLORES[i % ANX_COLORES.length];
+      var attr = ' class="anx-click" data-anxg="' + gi + '" data-anxo="' + i + '" fill="' + col + '"';
+      if (o.cuenta === tot) s += '<circle r="' + r + '"' + attr + '><title>' + escapeHtml(o.etiqueta) + '</title></circle>';
+      else s += '<path' + attr + ' stroke="#fff" stroke-width="1.5" d="M0 0 L' + (r * Math.cos(a0)).toFixed(2) + ' ' + (r * Math.sin(a0)).toFixed(2) +
+        ' A' + r + ' ' + r + ' 0 ' + ((a1 - a0) > Math.PI ? 1 : 0) + ' 1 ' + (r * Math.cos(a1)).toFixed(2) + ' ' + (r * Math.sin(a1)).toFixed(2) + 'Z"><title>' +
+        escapeHtml(o.etiqueta + ": " + o.cuenta) + '</title></path>';
+      var pc = o.cuenta / tot * 100, am = (a0 + a1) / 2;
+      if (pc >= 6) s += '<text x="' + (62 * Math.cos(am)).toFixed(1) + '" y="' + (62 * Math.sin(am) + 4).toFixed(1) + '" text-anchor="middle" font-size="11.5" fill="#fff" font-weight="600" pointer-events="none">' + anxPct(pc) + '%</text>';
+      a0 = a1;
+    });
+    s += '</svg><div class="anx-ley">' + g.opciones.map(function(o, i){
+      return '<span class="anx-click" data-anxg="' + gi + '" data-anxo="' + i + '"><i style="background:' + ANX_COLORES[i % ANX_COLORES.length] + '"></i>' + escapeHtml(o.etiqueta) + '<em>' + o.cuenta + '</em></span>';
+    }).join("") + '</div>';
+    return s;
+  }
+  function anxSvgBar(g, gi){
+    var max = Math.max.apply(null, g.opciones.map(function(o){ return o.cuenta; }).concat([1]));
+    var etq = Math.min(170, Math.max(40, Math.max.apply(null, g.opciones.map(function(o){ return o.etiqueta.length; }).concat([2])) * 6.6));
+    var W = 250, h = 26, ancho = etq + 8 + W + 90;
+    var s = '<svg width="' + ancho + '" height="' + (g.opciones.length * h + 6) + '" viewBox="0 0 ' + ancho + ' ' + (g.opciones.length * h + 6) + '" role="img" aria-label="' + escapeHtml(g.q) + '">';
+    g.opciones.forEach(function(o, i){
+      var y = i * h + 4, w = o.cuenta / max * W, txt = o.etiqueta.length > 28 ? o.etiqueta.slice(0, 27) + "…" : o.etiqueta;
+      s += '<text x="' + etq + '" y="' + (y + 13) + '" text-anchor="end" font-size="12" fill="#222">' + escapeHtml(txt) + '<title>' + escapeHtml(o.etiqueta) + '</title></text>' +
+        '<rect class="anx-click" data-anxg="' + gi + '" data-anxo="' + i + '" x="' + (etq + 6) + '" y="' + y + '" width="' + Math.max(w, 1.5).toFixed(1) + '" height="17" fill="#673ab7"><title>' + escapeHtml(o.etiqueta) + '</title></rect>' +
+        '<text x="' + (etq + 10 + w).toFixed(1) + '" y="' + (y + 13) + '" font-size="11.5" fill="#333">' + o.cuenta + ' (' + anxPct(g.n ? o.cuenta / g.n * 100 : 0) + ' %)</text>';
+    });
+    return s + '<line x1="' + (etq + 6) + '" x2="' + (etq + 6) + '" y1="0" y2="' + (g.opciones.length * h + 2) + '" stroke="#999"/></svg>';
+  }
+
+  function renderConsultaAnexo(data){
+    anxUltimo = data;
+    var filtros = [data.peloton ? "pelotón " + data.peloton : "todos los pelotones", data.destino ? "destino " + data.destino : "todos los destinos"];
+    var html = '<div class="consulta-report-header">' +
+      '<div class="consulta-report-title">' + tituloUnidadInforme() + '</div>' +
+      '<div class="consulta-report-sub">ANEXO I · gráficos del cuestionario de inicio de curso · ' + escapeHtml(filtros.join(" · ")) + '</div>' +
+      '<div class="consulta-report-meta">' + data.respuestas + (data.respuestas === 1 ? " respuesta" : " respuestas") + ' · ' + data.graficos.length + (data.graficos.length === 1 ? " gráfico" : " gráficos") + ' · Generado el ' + formatDateDisplay(todayIso()) + '</div>' +
+      '</div>';
+    if (!data.graficos.length){
+      html += '<div class="empty-state">Marca al menos una pregunta para hacer su gráfico.</div>';
+    } else if (!data.respuestas){
+      html += '<div class="empty-state">Nadie de este filtro ha contestado el cuestionario.</div>';
+    } else {
+      html += '<div class="anx-graf">' + data.graficos.map(function(g, gi){
+        return '<div class="anx-card"><span class="anx-tipo">' + (g.multi ? "varias respuestas por alumno" : "una respuesta por alumno") + '</span>' +
+          '<h4>' + escapeHtml(g.q) + '</h4><div class="anx-n">' + g.n + (g.n === 1 ? " respuesta" : " respuestas") + '</div>' +
+          '<div class="anx-cuerpo">' + (g.opciones.length ? (g.tipo === "pie" ? anxSvgPie(g, gi) : anxSvgBar(g, gi)) : '<span class="hint" style="margin:0;">Sin respuestas en este filtro.</span>') + '</div>' +
+          '<div class="anx-lista hidden" data-anxlista="' + gi + '"></div></div>';
+      }).join("") + '</div>';
+    }
+    consResultados.innerHTML = html;
+    consResultadosWrap.classList.remove("hidden");
+    consResultados.querySelectorAll(".anx-click").forEach(function(el){
+      el.addEventListener("click", function(){
+        var gi = +el.getAttribute("data-anxg"), oi = +el.getAttribute("data-anxo");
+        var o = anxUltimo.graficos[gi].opciones[oi], caja = consResultados.querySelector('[data-anxlista="' + gi + '"]');
+        if (!o || !caja) return;
+        if (!caja.classList.contains("hidden") && caja.getAttribute("data-abierta") === String(oi)){ caja.classList.add("hidden"); return; }
+        caja.setAttribute("data-abierta", String(oi));
+        caja.innerHTML = '<b>' + escapeHtml(o.etiqueta) + ' · ' + o.alumnos.length + (o.alumnos.length === 1 ? " alumno" : " alumnos") + '</b>' +
+          (o.alumnos.map(function(a){ return escapeHtml(a.numero + " " + [a.ape1, a.ape2].filter(Boolean).join(" ") + ", " + (a.nombre || "")); }).join(" · ") || "Nadie.");
+        caja.classList.remove("hidden");
+      });
+    });
+  }
+
   consTipoSelect.addEventListener("change", function(){
     var tipo = consTipoSelect.value;
     var esEstadoPeriodo = tipo === "estado_periodo";
@@ -11961,6 +12295,10 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     var esSeguimiento = tipo === "seguimiento";
     var esReposiciones = tipo === "reposiciones";
     var esPermisos = tipo === "permisos";
+    var esAnexo = tipo === "anexo";
+    consAnexoWrap.classList.toggle("hidden", !esAnexo);
+    anxUltimo = null;
+    if (esAnexo) prepararConsultaAnexo();
     consPermisosWrap.classList.toggle("hidden", !esPermisos);
     if (esPermisos) prepararConsultaPermisos();
     consFechasWrap.classList.toggle("hidden", !esEstadoPeriodo);
@@ -11972,7 +12310,7 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
     consSeguimientoWrap.classList.toggle("hidden", !esSeguimiento);
     // La hoja de seguimiento no usa el botón «Consultar»: se abre sola al
     // elegir al alumno, porque es una pantalla de edición, no un informe.
-    consActions.classList.toggle("hidden", !(esEstadoPeriodo || esActividades || esArrestoPendiente || esTrabajos || esExpediente || esReposiciones || esPermisos));
+    consActions.classList.toggle("hidden", !(esEstadoPeriodo || esActividades || esArrestoPendiente || esTrabajos || esExpediente || esReposiciones || esPermisos || esAnexo));
     if (!esSeguimiento){
       segWrap.classList.add("hidden");
     } else {
@@ -12015,6 +12353,15 @@ if (window.dayjs && window.dayjs_plugin_customParseFormat) {
 
   consBuscarBtn.addEventListener("click", function(){
     var tipo = consTipoSelect.value;
+
+    if (tipo === "anexo"){
+      var dataAnx = computeConsultaAnexo();
+      renderConsultaAnexo(dataAnx);
+      consFormMsg.textContent = "Consulta realizada: " + dataAnx.graficos.length + (dataAnx.graficos.length === 1 ? " gráfico" : " gráficos") + " con " + dataAnx.respuestas + (dataAnx.respuestas === 1 ? " respuesta." : " respuestas.");
+      consFormMsg.className = "form-msg ok";
+      consImprimirBtn.disabled = !dataAnx.graficos.length;
+      return;
+    }
 
     if (tipo === "permisos"){
       var dataPerm = computeConsultaPermisos();

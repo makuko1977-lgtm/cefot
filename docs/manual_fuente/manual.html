@@ -178,7 +178,7 @@
 <p>El formulario de la ficha personal ya está creado en Google Forms. Los alumnos lo rellenan con el móvil escaneando su <b>código QR</b>; no hay que enviarles nada.</p>
 <ol>
   <li>Cuando haya respuestas, en Google Forms: pestaña «Respuestas» → «Ver en Hojas de cálculo» → Archivo → Descargar → Microsoft Excel (.xlsx).</li>
-  <li>En el Roster pulsa <span class="b">Cuestionario inicio de curso…</span> y <span class="b">Cargar hoja de respuestas…</span>. El archivo (.xlsx, .ods o .csv) debe tener la pregunta <b>«Número de protocolo»</b>: cada respuesta se adjunta a la ficha de su alumno por ese número.</li>
+  <li>En el Roster pulsa <span class="b">Cuestionario inicio de curso…</span> y <span class="b">Cargar hoja de respuestas…</span>. Si eliges un <b>.csv</b>, las tildes salen bien; las respuestas guardadas antes con tildes rotas («DIRECCIÃ“N») se arreglan solas. El archivo (.xlsx, .ods o .csv) debe tener la pregunta <b>«Número de protocolo»</b>: cada respuesta se adjunta a la ficha de su alumno por ese número.</li>
   <li>El resultado indica cuántas respuestas son <b>nuevas</b>, cuáles no se han podido adjuntar (número que no está en el listado, alumno de baja o sin número) y cuántos alumnos <b>faltan</b> por rellenarlo. Debajo, la lista de alumnos: <span class="b">Pendientes</span>, <span class="b">Hechos</span> o <span class="b">Todos</span>.</li>
 </ol>
 <figure id="f-cuestionario" class="medio"><img src="img/cuestionario_qr.jpg" alt=""><figcaption>Cuestionario de inicio de curso: resultado de cargar la hoja de respuestas.</figcaption></figure>
@@ -288,9 +288,12 @@
   <tr><td>Consulta de expediente (informe completo)</td><td>Todo lo registrado con un número de expediente («4» y «004» son el mismo).</td></tr>
   <tr><td>Hoja de seguimiento del alumno</td><td>Sus sanciones: marca las que figuran y edita las observaciones (se guarda). También se pueden cambiar la <b>fecha</b> y el <b>motivo</b> (el expediente no se toca; <span class="b">Restablecer</span> vuelve a su texto) y <span class="b">+ Añadir línea</span> escribe líneas <b>a mano</b>. Indica el <b>Ciclo</b>; saca el PDF editable o imprime.</td></tr>
   <tr><td>Reposiciones: alumnos añadidos y su fecha de reposición</td><td>Los alumnos añadidos por reposición, con su fecha. Las fechas son opcionales y cuentan la <b>fecha de reposición</b>, no el día en que se cargó el Excel; sin fechas salen todos.</td></tr>
+  <tr><td>ANEXO I: gráficos del cuestionario de inicio de curso</td><td>Un gráfico por pregunta del cuestionario (circular o de barras), con cuántos alumnos dieron cada respuesta y su porcentaje (ver más abajo).</td></tr>
   <tr><td>Permisos de conducir: personal con permiso y su historial</td><td>El personal que tiene algún permiso de conducir (sale de la pregunta del cuestionario de inicio de curso), con sus permisos y un resumen de sanciones, arrestos, refuerzos, rebajes y alerta; <span class="b">Ver historial</span> despliega el detalle. Filtros por pelotón, unidad de destino, historial y clase de permiso.</td></tr>
 </table>
 <figure id="f-permisos" class="medio"><img src="img/permisos.jpg" alt=""><figcaption>Consulta «Permisos de conducir».</figcaption></figure>
+<p><b>ANEXO I: gráficos del cuestionario de inicio de curso.</b> Hace, como Google Forms, un gráfico por pregunta con las respuestas guardadas en la ficha de cada alumno (las bajas no cuentan): cuántos han dado cada respuesta y su porcentaje. Se filtra por pelotón y destino, se marcan las preguntas y, en cada una, el tipo de gráfico (circular o barras). Los datos personales (dirección, marca temporal…) no se representan. <span class="b">Imprimir</span> saca los gráficos para el ANEXO I.</p>
+<figure id="f-anexo" class="medio"><img src="img/anexo.jpg" alt=""><figcaption>Consulta «ANEXO I»: un gráfico por pregunta del cuestionario.</figcaption></figure>
 
 <!-- ======================= 9 NOTAS ======================= -->
 <h2 id="s-notas" data-sec class="fuerte">Cuestionario de notas</h2>
@@ -528,7 +531,7 @@
 
 <script>
 // ---- Versión ----
-var VERSION = "04/12/2026";
+var VERSION = "22/12/2026";
 document.getElementById("version").textContent = VERSION;
 // ---- Numeración de apartados, figuras y referencias ----
 var n = 0, numSec = {};
